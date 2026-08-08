@@ -1,0 +1,165 @@
+"""应用配置模块。
+
+通过 Pydantic Settings 从环境变量加载配置，支持 .env 文件。
+开发期 USE_MOCK_LLM=true 可完全离线运行，无需真实阿里云百炼 API Key。
+"""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+# backend/ 根目录（即 app/ 的父目录）
+BACKEND_ROOT = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    """全局配置。"""
+
+    model_config = SettingsConfigDict(
+        env_file=str(BACKEND_ROOT / ".env"),
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    # ===== 应用 =====
+    app_name: str = Field(default="智策深源", alias="APP_NAME")
+    app_env: Literal["development", "staging", "production"] = Field(
+        default="development", alias="APP_ENV"
+    )
+    app_debug: bool = Field(default=True, alias="APP_DEBUG")
+    app_host: str = Field(default="0.0.0.0", alias="APP_HOST")
+    app_port: int = Field(default=8000, alias="APP_PORT")
+
+    # ===== Qwen / DashScope =====
+    dashscope_api_key: str = Field(default="mock-for-development", alias="DASHSCOPE_API_KEY")
+    qwen_model: str = Field(default="qwen-max", alias="QWEN_MODEL")
+    qwen_vl_model: str = Field(default="qwen-vl-max", alias="QWEN_VL_MODEL")
+    qwen_embed_model: str = Field(default="text-embedding-v2", alias="QWEN_EMBED_MODEL")
+    qwen_timeout: int = Field(default=60, alias="QWEN_TIMEOUT")
+    qwen_max_retries: int = Field(default=3, alias="QWEN_MAX_RETRIES")
+
+    # ===== Mock 开关 =====
+    use_mock_llm: bool = Field(default=True, alias="USE_MOCK_LLM")
+
+    # ===== 数据库 =====
+    database_url: str = Field(
+        default="sqlite:///./data/zhice.db", alias="DATABASE_URL"
+    )
+
+    # ===== 文件存储 =====
+    storage_dir: Path = Field(default=Path("./storage"), alias="STORAGE_DIR")
+    parsed_dir: Path = Field(default=Path("./storage/parsed"), alias="PARSED_DIR")
+    exports_dir: Path = Field(default=Path("./exports"), alias="EXPORTS_DIR")
+
+    # ===== CORS =====
+    frontend_origin: str = Field(
+        default="http://localhost:5173", alias="FRONTEND_ORIGIN"
+    )
+
+    @property
+    def sqlite_path(self) -> Path:
+        """解析 SQLite 数据库文件绝对路径。"""
+        # DATABASE_URL 形如 sqlite:///./data/zhice.db
+        url = self.database_url
+        if url.startswith("sqlite:///"):
+            rel = url.replace("sqlite:///", "", 1)
+            return (BACKEND_ROOT / rel).resolve()
+        return BACKEND_ROOT / "data" / "zhice.db"
+
+    @property
+    def storage_abs(self) -> Path:
+        """上传文件存储绝对路径。"""
+        return self.storage_dir if self.storage_dir.is_absolute() else (BACKEND_ROOT / self.storage_dir)
+
+    @property
+    def parsed_abs(self) -> Path:
+        """已解析文件存储绝对路径。"""
+        return self.parsed_dir if self.parsed_dir.is_absolute() else (BACKEND_ROOT / self.parsed_dir)
+
+    @property
+    def exports_abs(self) -> Path:
+        """导出报告输出绝对路径。"""
+        return self.exports_dir if self.exports_dir.is_absolute() else (BACKEND_ROOT / self.exports_dir)
+
+    def ensure_dirs(self) -> None:
+        """确保运行时目录存在。"""
+        self.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
+        self.storage_abs.mkdir(parents=True, exist_ok=True)
+        self.parsed_abs.mkdir(parents=True, exist_ok=True)
+        self.exports_abs.mkdir(parents=True, exist_ok=True)
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """单例获取配置。"""
+    settings = Settings()
+    settings.ensure_dirs()
+    return settings
+
+
+def update_settings(**kwargs) -> Settings:
+    """运行时更新配置并写入 .env 文件。
+
+    通过 setattr 直接修改单例属性（@lru_cache 保留同一对象引用），
+    随后将全部配置写回 .env 文件实现持久化。
+
+    Args:
+        **kwargs: 要更新的配置项，键名与 Settings 字段一致
+                  （如 use_mock_llm=True, qwen_model="qwen-plus"）
+
+    Returns:
+        更新后的 Settings 单例
+    """
+    settings = get_settings()
+    for key, value in kwargs.items():
+        if value is not None and hasattr(settings, key):
+            setattr(settings, key, value)
+    _write_env_file(settings)
+    return settings
+
+
+def _write_env_file(settings: Settings) -> None:
+    """将当前配置写回 .env 文件（覆盖式写入，保留注释模板）。
+
+    仅写入可由用户调整的字段，其他字段（如路径）保持不变。
+    """
+    env_path = BACKEND_ROOT / ".env"
+    lines = [
+        "# ===== 智策深源 后端环境变量（由设置面板自动写入）=====",
+        "",
+        "# ===== 阿里云百炼 / DashScope Qwen 调用 =====",
+        f"DASHSCOPE_API_KEY={settings.dashscope_api_key}",
+        f"QWEN_MODEL={settings.qwen_model}",
+        f"QWEN_VL_MODEL={settings.qwen_vl_model}",
+        f"QWEN_EMBED_MODEL={settings.qwen_embed_model}",
+        f"QWEN_TIMEOUT={settings.qwen_timeout}",
+        f"QWEN_MAX_RETRIES={settings.qwen_max_retries}",
+        "",
+        "# ===== Mock 模式开关 =====",
+        f"USE_MOCK_LLM={'true' if settings.use_mock_llm else 'false'}",
+        "",
+        "# ===== 数据库 =====",
+        f"DATABASE_URL={settings.database_url}",
+        "",
+        "# ===== 文件存储 =====",
+        f"STORAGE_DIR={settings.storage_dir}",
+        f"PARSED_DIR={settings.parsed_dir}",
+        f"EXPORTS_DIR={settings.exports_dir}",
+        "",
+        "# ===== CORS =====",
+        f"FRONTEND_ORIGIN={settings.frontend_origin}",
+        "",
+        "# ===== 应用 =====",
+        f"APP_NAME={settings.app_name}",
+        f"APP_ENV={settings.app_env}",
+        f"APP_DEBUG={'true' if settings.app_debug else 'false'}",
+        f"APP_HOST={settings.app_host}",
+        f"APP_PORT={settings.app_port}",
+        "",
+    ]
+    env_path.write_text("\n".join(lines), encoding="utf-8")

@@ -1,0 +1,95 @@
+# ===== 通用 =====
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+
+# ===== IDE =====
+.idea/
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ===== Python 后端 =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+# 本地依赖目录（沙盒环境下 pip install --target 安装）
+.deps/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ===== 后端运行时数据（不入库） =====
+backend/data/*.db
+backend/data/*.db-journal
+backend/data/*.sqlite
+backend/data/*.sqlite3
+backend/storage/uploads/*
+!backend/storage/uploads/.gitkeep
+backend/storage/parsed/*
+!backend/storage/parsed/.gitkeep
+backend/exports/*
+!backend/exports/.gitkeep
+backend/experiments/results/*
+!backend/experiments/results/.gitkeep
+backend/.env
+backend/.env.local
+
+# ===== Qwen 调用凭证截图（敏感，按需手动 add） =====
+# docs/qwen_call_screenshots/*.png
+
+# ===== 前端 Node =====
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+.eslintcache
+
+# ===== 前端测试覆盖率 =====
+coverage/
+*.lcov
+
+# ===== 环境变量 =====
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.development
+!.env.production
+
+# ===== 构建产物 =====
+*.tsbuildinfo

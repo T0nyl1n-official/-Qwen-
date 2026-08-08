@@ -1,0 +1,23 @@
+{
+  "experiment_name": "深层碳酸盐岩储层甜点区预测验证",
+  "date": "2026-08-06",
+  "dataset": {
+    "wells": 5,
+    "total_samples": 1250,
+    "positive_ratio": 0.32,
+    "depth_range": "4000-5500m"
+  },
+  "methods": {
+    "B1_属性阈值法": {"f1": 0.61, "precision": 0.58, "recall": 0.65, "auc": 0.68},
+    "B2_传统测井解释": {"f1": 0.66, "precision": 0.70, "recall": 0.63, "auc": 0.72},
+    "B3_随机森林": {"f1": 0.73, "precision": 0.75, "recall": 0.71, "auc": 0.80},
+    "B4_耦合模型_RF_构造交互": {"f1": 0.78, "precision": 0.80, "recall": 0.76, "auc": 0.85}
+  },
+  "ablation": {
+    "full_model": {"f1": 0.78},
+    "without_fracture": {"f1": 0.71},
+    "without_hydrothermal": {"f1": 0.74},
+    "without_dissolution": {"f1": 0.72}
+  },
+  "conclusion": "耦合模型 F1=0.78 优于所有基线；消融实验显示断裂因素贡献最大（ΔF1=0.07），验证了断裂-热液-溶蚀耦合假设的合理性。"
+}

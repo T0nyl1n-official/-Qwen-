@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <!-- 背景 -->
+  <rect width="800" height="500" fill="#1a1a2e"/>
+
+  <!-- 标题 -->
+  <text x="400" y="25" fill="#e0e0e0" font-size="16" font-family="Arial" text-anchor="middle" font-weight="bold">
+    某盆地深层碳酸盐岩地震剖面示意图（演示用）
+  </text>
+
+  <!-- 坐标轴框 -->
+  <rect x="60" y="50" width="680" height="400" fill="#0d0d1a" stroke="#404060" stroke-width="1"/>
+
+  <!-- 纵轴标签 -->
+  <text x="30" y="250" fill="#b0b0cc" font-size="12" font-family="Arial" text-anchor="middle" transform="rotate(-90, 30, 250)">
+    双程旅行时 TWT (ms)
+  </text>
+  <text x="55" y="55" fill="#808090" font-size="10" font-family="Arial" text-anchor="end">2500</text>
+  <text x="55" y="155" fill="#808090" font-size="10" font-family="Arial" text-anchor="end">3000</text>
+  <text x="55" y="255" fill="#808090" font-size="10" font-family="Arial" text-anchor="end">3500</text>
+  <text x="55" y="355" fill="#808090" font-size="10" font-family="Arial" text-anchor="end">4000</text>
+  <text x="55" y="455" fill="#808090" font-size="10" font-family="Arial" text-anchor="end">4500</text>
+
+  <!-- 横轴标签 -->
+  <text x="400" y="480" fill="#b0b0cc" font-size="12" font-family="Arial" text-anchor="middle">CDP 距离 (m)</text>
+  <text x="60" y="470" fill="#808090" font-size="10" font-family="Arial" text-anchor="middle">0</text>
+  <text x="230" y="470" fill="#808090" font-size="10" font-family="Arial" text-anchor="middle">1000</text>
+  <text x="400" y="470" fill="#808090" font-size="10" font-family="Arial" text-anchor="middle">2000</text>
+  <text x="570" y="470" fill="#808090" font-size="10" font-family="Arial" text-anchor="middle">3000</text>
+  <text x="740" y="470" fill="#808090" font-size="10" font-family="Arial" text-anchor="middle">4000</text>
+
+  <!-- 反射同相轴（水平层） -->
+  <line x1="60" y1="120" x2="740" y2="115" stroke="#4a9eff" stroke-width="1.2" opacity="0.7"/>
+  <line x1="60" y1="180" x2="740" y2="175" stroke="#4a9eff" stroke-width="1.2" opacity="0.7"/>
+  <line x1="60" y1="240" x2="740" y2="235" stroke="#4a9eff" stroke-width="1.2" opacity="0.7"/>
+  <line x1="60" y1="300" x2="740" y2="305" stroke="#4a9eff" stroke-width="1.2" opacity="0.7"/>
+  <line x1="60" y1="360" x2="740" y2="365" stroke="#4a9eff" stroke-width="1.2" opacity="0.7"/>
+  <line x1="60" y1="410" x2="740" y2="415" stroke="#4a9eff" stroke-width="1.2" opacity="0.7"/>
+
+  <!-- 断层（红色斜线） -->
+  <line x1="280" y1="60" x2="320" y2="450" stroke="#ff4444" stroke-width="2.5" opacity="0.9"/>
+  <line x1="540" y1="60" x2="500" y2="450" stroke="#ff4444" stroke-width="2.5" opacity="0.9"/>
+
+  <!-- 断层标注 -->
+  <text x="285" y="80" fill="#ff6666" font-size="11" font-family="Arial" font-weight="bold">F1 断层</text>
+  <text x="545" y="80" fill="#ff6666" font-size="11" font-family="Arial" font-weight="bold">F2 断层</text>
+
+  <!-- 裂缝发育带（黄色虚线区域） -->
+  <rect x="290" y="200" width="60" height="200" fill="#ffcc00" opacity="0.15" stroke="#ffcc00" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="490" y="200" width="60" height="200" fill="#ffcc00" opacity="0.15" stroke="#ffcc00" stroke-width="1" stroke-dasharray="4,3"/>
+
+  <text x="320" y="195" fill="#ffcc00" font-size="10" font-family="Arial" text-anchor="middle" font-weight="bold">裂缝发育带</text>
+  <text x="520" y="195" fill="#ffcc00" font-size="10" font-family="Arial" text-anchor="middle" font-weight="bold">裂缝发育带</text>
+
+  <!-- 溶蚀带（绿色椭圆） -->
+  <ellipse cx="320" cy="320" rx="35" ry="25" fill="#00ff88" opacity="0.2" stroke="#00ff88" stroke-width="1.5"/>
+  <ellipse cx="520" cy="320" rx="35" ry="25" fill="#00ff88" opacity="0.2" stroke="#00ff88" stroke-width="1.5"/>
+
+  <text x="320" y="325" fill="#00ff88" font-size="9" font-family="Arial" text-anchor="middle">溶蚀带</text>
+  <text x="520" y="325" fill="#00ff88" font-size="9" font-family="Arial" text-anchor="middle">溶蚀带</text>
+
+  <!-- 构造转换带标注（蓝色矩形） -->
+  <rect x="380" y="150" width="120" height="280" fill="none" stroke="#00aaff" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="440" y="145" fill="#00aaff" font-size="11" font-family="Arial" text-anchor="middle" font-weight="bold">构造转换带</text>
+
+  <!-- 井位标注（白色三角形） -->
+  <polygon points="200,60 195,50 205,50" fill="#ffffff"/>
+  <text x="200" y="45" fill="#ffffff" font-size="10" font-family="Arial" text-anchor="middle">W1</text>
+
+  <polygon points="400,60 395,50 405,50" fill="#ffffff"/>
+  <text x="400" y="45" fill="#ffffff" font-size="10" font-family="Arial" text-anchor="middle">W2</text>
+
+  <polygon points="600,60 595,50 605,50" fill="#ffffff"/>
+  <text x="600" y="45" fill="#ffffff" font-size="10" font-family="Arial" text-anchor="middle">W3</text>
+
+  <!-- 图例 -->
+  <rect x="620" y="60" width="160" height="95" fill="#0d0d1a" stroke="#404060" stroke-width="1" opacity="0.9"/>
+  <text x="700" y="75" fill="#e0e0e0" font-size="10" font-family="Arial" text-anchor="middle" font-weight="bold">图例</text>
+  <line x1="630" y1="90" x2="650" y2="90" stroke="#4a9eff" stroke-width="1.2"/>
+  <text x="655" y="93" fill="#b0b0cc" font-size="9" font-family="Arial">反射同相轴</text>
+  <line x1="630" y1="105" x2="650" y2="105" stroke="#ff4444" stroke-width="2"/>
+  <text x="655" y="108" fill="#b0b0cc" font-size="9" font-family="Arial">断层</text>
+  <rect x="630" y="115" width="20" height="8" fill="#ffcc00" opacity="0.3" stroke="#ffcc00" stroke-width="1" stroke-dasharray="2,2"/>
+  <text x="655" y="123" fill="#b0b0cc" font-size="9" font-family="Arial">裂缝发育带</text>
+  <ellipse cx="640" cy="138" rx="10" ry="6" fill="#00ff88" opacity="0.3" stroke="#00ff88" stroke-width="1"/>
+  <text x="655" y="141" fill="#b0b0cc" font-size="9" font-family="Arial">溶蚀带</text>
+  <polygon points="640,150 635,155 645,155" fill="#ffffff"/>
+  <text x="655" y="153" fill="#b0b0cc" font-size="9" font-family="Arial">井位</text>
+
+  <!-- 底部说明 -->
+  <text x="400" y="495" fill="#666680" font-size="9" font-family="Arial" text-anchor="middle">
+    演示用示意图 | 目的层：寒武系-奥陶系碳酸盐岩 | 埋深 4500-5500m
+  </text>
+</svg>

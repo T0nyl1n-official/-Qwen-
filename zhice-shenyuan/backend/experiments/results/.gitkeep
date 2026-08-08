@@ -1,0 +1,2 @@
+# 此目录用于存放实验结果输出（baseline_results_*.json、evaluation_report.md 等）。
+# 实际结果文件不入库，仅通过 .gitkeep 保留目录结构。

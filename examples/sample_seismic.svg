@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <!-- 地震剖面图占位（SVG，演示用） -->
+  <rect width="800" height="500" fill="#1a1a2e"/>
+  <text x="20" y="30" fill="#e0e0e0" font-family="sans-serif" font-size="16" font-weight="bold">地震剖面图（示例占位）</text>
+  <text x="20" y="50" fill="#888" font-family="sans-serif" font-size="12">某盆地深层碳酸盐岩测线 Inline-120</text>
+
+  <!-- 反射层 T1-T5 -->
+  <path d="M 0,120 Q 200,100 400,115 T 800,110" stroke="#4fc3f7" stroke-width="1.5" fill="none" opacity="0.8"/>
+  <text x="780" y="115" fill="#4fc3f7" font-size="11" text-anchor="end">T1</text>
+
+  <path d="M 0,180 Q 200,160 400,175 T 800,170" stroke="#4fc3f7" stroke-width="1.5" fill="none" opacity="0.8"/>
+  <text x="780" y="175" fill="#4fc3f7" font-size="11" text-anchor="end">T2</text>
+
+  <path d="M 0,250 Q 200,220 400,245 T 800,235" stroke="#4fc3f7" stroke-width="1.5" fill="none" opacity="0.8"/>
+  <text x="780" y="240" fill="#4fc3f7" font-size="11" text-anchor="end">T3</text>
+
+  <path d="M 0,330 Q 200,310 400,325 T 800,320" stroke="#4fc3f7" stroke-width="1.5" fill="none" opacity="0.8"/>
+  <text x="780" y="325" fill="#4fc3f7" font-size="11" text-anchor="end">T4</text>
+
+  <path d="M 0,400 Q 200,385 400,395 T 800,390" stroke="#4fc3f7" stroke-width="1.5" fill="none" opacity="0.8"/>
+  <text x="780" y="395" fill="#4fc3f7" font-size="11" text-anchor="end">T5</text>
+
+  <!-- 断层（红色虚线） -->
+  <line x1="250" y1="80" x2="280" y2="460" stroke="#ff5252" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="255" y="75" fill="#ff5252" font-size="11">F1</text>
+
+  <line x1="500" y1="80" x2="530" y2="460" stroke="#ff5252" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="505" y="75" fill="#ff5252" font-size="11">F2</text>
+
+  <line x1="620" y1="80" x2="600" y2="460" stroke="#ff5252" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="625" y="75" fill="#ff5252" font-size="11">F3</text>
+
+  <!-- 异常体（黄色椭圆） -->
+  <ellipse cx="400" cy="290" rx="60" ry="20" fill="#ffd54f" opacity="0.3" stroke="#ffd54f" stroke-width="1.5"/>
+  <text x="400" y="295" fill="#ffd54f" font-size="10" text-anchor="middle">异常体1</text>
+
+  <ellipse cx="560" cy="350" rx="50" ry="18" fill="#ffd54f" opacity="0.3" stroke="#ffd54f" stroke-width="1.5"/>
+  <text x="560" y="355" fill="#ffd54f" font-size="10" text-anchor="middle">异常体2</text>
+
+  <!-- 背斜构造示意 -->
+  <path d="M 350,200 Q 450,160 550,200" stroke="#81c784" stroke-width="1" fill="none" stroke-dasharray="2,2" opacity="0.6"/>
+  <text x="450" y="155" fill="#81c784" font-size="10" text-anchor="middle">背斜构造</text>
+
+  <!-- 振幅填充（局部高亮） -->
+  <rect x="370" y="280" width="60" height="20" fill="#ffd54f" opacity="0.15"/>
+  <rect x="530" y="340" width="60" height="20" fill="#ffd54f" opacity="0.15"/>
+
+  <!-- 坐标轴 -->
+  <line x1="20" y1="470" x2="780" y2="470" stroke="#666" stroke-width="1"/>
+  <line x1="20" y1="60" x2="20" y2="470" stroke="#666" stroke-width="1"/>
+
+  <text x="20" y="490" fill="#666" font-size="10">CDP</text>
+  <text x="5" y="265" fill="#666" font-size="10" transform="rotate(-90 10,265)">Time (ms)</text>
+
+  <!-- 图例 -->
+  <rect x="600" y="60" width="180" height="50" fill="#000" opacity="0.4" rx="4"/>
+  <line x1="610" y1="75" x2="630" y2="75" stroke="#4fc3f7" stroke-width="1.5"/>
+  <text x="635" y="78" fill="#ccc" font-size="10">反射层</text>
+  <line x1="610" y1="90" x2="630" y2="90" stroke="#ff5252" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="635" y="93" fill="#ccc" font-size="10">断层</text>
+  <ellipse cx="620" cy="105" rx="8" ry="4" fill="#ffd54f" opacity="0.3" stroke="#ffd54f" stroke-width="1"/>
+  <text x="635" y="108" fill="#ccc" font-size="10">异常体</text>
+</svg>

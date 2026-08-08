@@ -1,0 +1,42 @@
+# ===== 智策深源 后端依赖 =====
+# Python 3.11+
+
+# ===== Web 框架 =====
+fastapi>=0.110,<0.120
+uvicorn[standard]>=0.27,<0.30
+python-multipart>=0.0.9
+sse-starlette>=2.0,<3.0
+
+# ===== 配置与校验 =====
+pydantic>=2.6,<3.0
+pydantic-settings>=2.2,<3.0
+python-dotenv>=1.0,<2.0
+
+# ===== 数据库 =====
+sqlalchemy>=2.0,<3.0
+
+# ===== 文件解析 =====
+pypdf>=4.0,<5.0
+pdfplumber>=0.10,<0.12
+pandas>=2.2,<3.0
+openpyxl>=3.1,<4.0
+
+# ===== LLM 调用 =====
+dashscope>=1.14,<2.0
+httpx>=0.27,<1.0
+
+# ===== 多智能体编排 =====
+langgraph>=0.0.40,<0.1
+
+# ===== RAG 向量检索 =====
+faiss-cpu>=1.8,<2.0
+sentence-transformers>=2.5,<3.0
+
+# ===== 导出 =====
+# weasyprint>=61.0  # 第 2 阶段 PDF 导出（需要系统级 cairo/pango 依赖）
+reportlab>=4.0,<5.0
+markdown>=3.5,<4.0
+
+# ===== 工具 =====
+loguru>=0.7,<1.0
+tenacity>=8.2,<9.0
