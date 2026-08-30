@@ -10,6 +10,7 @@ import AgentFlow from '@/components/AgentFlow.vue'
 import EvidenceChain from '@/components/EvidenceChain.vue'
 import HypothesisCard from '@/components/HypothesisCard.vue'
 import FeedbackPanel from '@/components/FeedbackPanel.vue'
+import TaskFollowup from '@/components/TaskFollowup.vue'
 import { useAppStore } from '@/stores/app'
 import { useTaskStore } from '@/stores/task'
 
@@ -198,6 +199,14 @@ onUnmounted(() => {
                   :task-id="taskStore.currentTask.id"
                 />
               </el-tab-pane>
+              <el-tab-pane label="追问" name="followup" :disabled="!taskStore.currentTask">
+                <div class="followup-wrap">
+                  <TaskFollowup
+                    v-if="taskStore.currentTask"
+                    :task-id="taskStore.currentTask.id"
+                  />
+                </div>
+              </el-tab-pane>
             </el-tabs>
           </div>
         </aside>
@@ -289,6 +298,10 @@ onUnmounted(() => {
 }
 .hyp-list {
   padding: 8px 0;
+}
+.followup-wrap {
+  height: calc(100vh - 280px);
+  min-height: 320px;
 }
 /* 响应式 */
 @media (max-width: 1200px) {

@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from app import __app_name__, __version__
-from app.api import debate, feedback, files, hypotheses, report, tasks, events, projects
+from app.api import debate, feedback, files, followup, hypotheses, quick, report, tasks, events, projects
 from app.config import get_settings
 from app.models import init_db
 from app.schemas.settings import SettingsOut, SettingsUpdate, SettingsUpdateResponse
@@ -72,6 +72,8 @@ app.include_router(hypotheses.router, prefix="/api/tasks", tags=["假设"])
 app.include_router(report.router, prefix="/api/tasks", tags=["报告"])
 app.include_router(feedback.router, prefix="/api/tasks", tags=["反馈"])
 app.include_router(debate.router, prefix="/api/tasks", tags=["辩论"])
+app.include_router(followup.router, prefix="/api/tasks", tags=["任务追问"])
+app.include_router(quick.router, prefix="/api/quick", tags=["快速模式"])
 
 
 @app.get("/", include_in_schema=False)

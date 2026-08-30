@@ -9,8 +9,11 @@ from app.models.tables import (
     FeedbackRecord,
     Hypothesis,
     Project,
+    QuickMessage,
+    QuickSession,
     Report,
     Task,
+    TaskFollowup,
     User,
 )
 
@@ -29,4 +32,7 @@ __all__ = [
     "Report",
     "FeedbackRecord",
     "DocumentChunk",
+    "QuickSession",
+    "QuickMessage",
+    "TaskFollowup",
 ]

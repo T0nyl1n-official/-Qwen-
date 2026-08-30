@@ -46,6 +46,18 @@ class Settings(BaseSettings):
     # ===== Mock 开关 =====
     use_mock_llm: bool = Field(default=True, alias="USE_MOCK_LLM")
 
+    # ===== RAG 知识库（LangChain + HuggingFace 本地 embedding + FAISS） =====
+    rag_enabled: bool = Field(default=False, alias="RAG_ENABLED")
+    rag_faiss_dir: Path = Field(default=Path("data/rag_faiss_db"), alias="RAG_FAISS_DIR")
+    rag_embed_model: str = Field(default="BAAI/bge-small-zh-v1.5", alias="RAG_EMBED_MODEL")
+    rag_top_k: int = Field(default=3, alias="RAG_TOP_K")
+    hf_endpoint: str = Field(default="https://hf-mirror.com", alias="HF_ENDPOINT")
+
+    # ===== CV 断层分割（PyTorch UNet） =====
+    fault_model_path: Path | None = Field(default=None, alias="FAULT_MODEL_PATH")
+    fault_device: Literal["auto", "cpu", "cuda"] = Field(default="auto", alias="FAULT_DEVICE")
+    fault_threshold: float = Field(default=0.70, alias="FAULT_THRESHOLD")
+
     # ===== 数据库 =====
     database_url: str = Field(
         default="sqlite:///./data/zhice.db", alias="DATABASE_URL"
@@ -85,6 +97,21 @@ class Settings(BaseSettings):
     def exports_abs(self) -> Path:
         """导出报告输出绝对路径。"""
         return self.exports_dir if self.exports_dir.is_absolute() else (BACKEND_ROOT / self.exports_dir)
+
+    @property
+    def rag_faiss_abs(self) -> Path:
+        """RAG FAISS 索引绝对路径。"""
+        return self.rag_faiss_dir if self.rag_faiss_dir.is_absolute() else (BACKEND_ROOT / self.rag_faiss_dir)
+
+    @property
+    def fault_model_abs(self) -> Path | None:
+        """CV 断层分割权重绝对路径（None=未配置/空值）。"""
+        if self.fault_model_path is None:
+            return None
+        # 空字符串环境变量会被 pydantic 解析为 Path(".")，视为未配置
+        if str(self.fault_model_path) in ("", "."):
+            return None
+        return self.fault_model_path if self.fault_model_path.is_absolute() else (BACKEND_ROOT / self.fault_model_path)
 
     def ensure_dirs(self) -> None:
         """确保运行时目录存在。"""
@@ -142,6 +169,18 @@ def _write_env_file(settings: Settings) -> None:
         "",
         "# ===== Mock 模式开关 =====",
         f"USE_MOCK_LLM={'true' if settings.use_mock_llm else 'false'}",
+        "",
+        "# ===== RAG 知识库 =====",
+        f"RAG_ENABLED={'true' if settings.rag_enabled else 'false'}",
+        f"RAG_FAISS_DIR={settings.rag_faiss_dir}",
+        f"RAG_EMBED_MODEL={settings.rag_embed_model}",
+        f"RAG_TOP_K={settings.rag_top_k}",
+        f"HF_ENDPOINT={settings.hf_endpoint}",
+        "",
+        "# ===== CV 断层分割 =====",
+        f"FAULT_MODEL_PATH={settings.fault_model_path or ''}",
+        f"FAULT_DEVICE={settings.fault_device}",
+        f"FAULT_THRESHOLD={settings.fault_threshold}",
         "",
         "# ===== 数据库 =====",
         f"DATABASE_URL={settings.database_url}",

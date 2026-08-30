@@ -185,6 +185,7 @@ class Task(Base):
     hypotheses: Mapped[list["Hypothesis"]] = relationship(back_populates="task")
     report: Mapped["Report | None"] = relationship(back_populates="task")
     feedbacks: Mapped[list["FeedbackRecord"]] = relationship(back_populates="task")
+    followups: Mapped[list["TaskFollowup"]] = relationship(back_populates="task")
 
 
 class AgentRun(Base):
@@ -375,3 +376,81 @@ class DocumentChunk(Base):
     )
 
     file: Mapped["FileRecord"] = relationship(back_populates="chunks")
+
+
+class QuickSession(Base):
+    """快速模式对话会话（类豆包问答）。
+
+    保存对话的"压缩记忆"（summary）与已压缩消息计数，
+    实现 context 记忆 + 摘要压缩：早期对话被压缩为摘要，
+    近期对话保留原文作为上下文。
+    """
+
+    __tablename__ = "quick_sessions"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    title: Mapped[str] = mapped_column(String(256), default="新对话")
+    # 压缩后的早期对话摘要（context 压缩记忆）
+    summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # 已被折叠进 summary 的消息条数（避免重复压缩）
+    compressed_count: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    messages: Mapped[list["QuickMessage"]] = relationship(
+        back_populates="session", cascade="all, delete-orphan"
+    )
+
+
+class QuickMessage(Base):
+    """快速模式对话消息。"""
+
+    __tablename__ = "quick_messages"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    session_id: Mapped[str] = mapped_column(
+        String(32), ForeignKey("quick_sessions.id"), index=True
+    )
+    role: Mapped[str] = mapped_column(String(16))  # user / assistant
+    content: Mapped[str] = mapped_column(Text)
+    # 本次回答引用的文献片段（content/score/metadata/rank）
+    references: Mapped[list[dict[str, Any]] | None] = mapped_column(
+        JSON, nullable=True
+    )
+    tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    session: Mapped["QuickSession"] = relationship(back_populates="messages")
+
+
+class TaskFollowup(Base):
+    """专家模式任务追问记录。
+
+    在已完成任务上追加新的检索与问答，保留追问历史以支持连续追问。
+    """
+
+    __tablename__ = "task_followups"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    task_id: Mapped[str] = mapped_column(
+        String(32), ForeignKey("tasks.id"), index=True
+    )
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text)
+    # 本次回答引用的文献片段（content/score/metadata/rank）
+    references: Mapped[list[dict[str, Any]] | None] = mapped_column(
+        JSON, nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    task: Mapped["Task"] = relationship(back_populates="followups")

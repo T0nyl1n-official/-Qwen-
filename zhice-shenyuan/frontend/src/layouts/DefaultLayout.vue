@@ -22,6 +22,7 @@ onMounted(async () => {
         </RouterLink>
         <nav class="nav">
           <RouterLink to="/" class="nav-link">首页</RouterLink>
+          <RouterLink to="/quick" class="nav-link">快速模式</RouterLink>
           <RouterLink to="/workspace" class="nav-link">工作台</RouterLink>
           <RouterLink to="/demo" class="nav-link">演示模式</RouterLink>
         </nav>

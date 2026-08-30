@@ -14,6 +14,10 @@ import type {
   FeedbackIn,
   FeedbackOut,
   SystemMeta,
+  QuickSessionOut,
+  QuickMessageOut,
+  QuickChatOut,
+  FollowupOut,
 } from '@/types/api'
 
 // ===== 系统 =====
@@ -155,3 +159,21 @@ export interface DebateOut {
 }
 export const getDebate = (taskId: string) =>
   http.get<any, DebateOut>(`/tasks/${taskId}/debate`)
+
+// ===== 快速模式（类豆包问答） =====
+export const createQuickSession = (title?: string) =>
+  http.post<any, QuickSessionOut>('/quick/sessions', title ? { title } : null)
+export const listQuickSessions = () =>
+  http.get<any, QuickSessionOut[]>('/quick/sessions')
+export const deleteQuickSession = (sessionId: string) =>
+  http.delete<any, any>(`/quick/sessions/${sessionId}`)
+export const listQuickMessages = (sessionId: string) =>
+  http.get<any, QuickMessageOut[]>(`/quick/sessions/${sessionId}/messages`)
+export const quickChat = (sessionId: string, question: string) =>
+  http.post<any, QuickChatOut>('/quick/chat', { session_id: sessionId, question })
+
+// ===== 专家模式任务追问 =====
+export const submitFollowup = (taskId: string, question: string) =>
+  http.post<any, FollowupOut>(`/tasks/${taskId}/followup`, { question })
+export const listFollowups = (taskId: string) =>
+  http.get<any, FollowupOut[]>(`/tasks/${taskId}/followups`)

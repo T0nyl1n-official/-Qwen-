@@ -71,6 +71,7 @@ async def parse_image(
         "lithology": [],
         "raw_response": "",
         "metadata": {},
+        "fault_segmentation": None,
     }
 
     # ===== 提取基本元信息 =====
@@ -91,6 +92,21 @@ async def parse_image(
         result["metadata"]["note"] = "Pillow 未安装，无法提取图像元信息"
     except Exception as e:
         logger.warning(f"图像元信息提取失败: {e}")
+
+    # ===== 断层分割（PyTorch UNet，有权重时启用，独立于 Qwen 视觉理解） =====
+    try:
+        from app.services.fault_segmenter import get_segmenter
+
+        seg_result = await get_segmenter().segment(str(file_path))
+        result["fault_segmentation"] = seg_result
+        if seg_result.get("available"):
+            logger.info(
+                f"断层分割完成: {file_path.name} | "
+                f"ratio={seg_result.get('fault_pixel_ratio')}"
+            )
+    except Exception as e:
+        logger.warning(f"断层分割调用失败: {e}")
+        result["fault_segmentation"] = {"available": False, "message": str(e)}
 
     if not use_vision_model:
         return result

@@ -198,3 +198,59 @@ export const FEEDBACK_OPTIONS = [
   { value: '补充参考文献', label: '补充参考文献', icon: 'Document' },
   { value: '重新设计实验', label: '重新设计实验', icon: 'Setting' },
 ]
+
+// ===== 快速模式（类豆包问答） =====
+export interface QuickSessionOut {
+  id: string
+  title: string
+  summary: string | null
+  compressed_count: number
+  message_count: number
+  created_at: string
+  updated_at: string
+}
+
+export interface QuickMessageOut {
+  id: string
+  session_id: string
+  role: 'user' | 'assistant'
+  content: string
+  references: Array<{
+    content: string
+    score: number
+    metadata: Record<string, unknown> | null
+    rank: number
+  }> | null
+  tokens: number | null
+  created_at: string
+}
+
+export interface QuickChatOut {
+  session_id: string
+  answer: string
+  references: Array<{
+    content: string
+    score: number
+    metadata: Record<string, unknown> | null
+    rank: number
+  }>
+  compressed: boolean
+  summary: string | null
+  tokens: number | null
+  message_count: number
+}
+
+// ===== 专家模式任务追问 =====
+export interface FollowupOut {
+  id: string
+  task_id: string
+  question: string
+  answer: string
+  references: Array<{
+    content: string
+    score: number
+    metadata: Record<string, unknown> | null
+    rank: number
+  }> | null
+  created_at: string
+}

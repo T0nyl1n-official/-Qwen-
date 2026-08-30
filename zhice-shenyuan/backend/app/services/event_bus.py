@@ -1,6 +1,6 @@
 """任务事件总线。
 
-每个任务对应一个 asyncio.Queue，Agent 执行时推送事件，
+每个任务对应一个 asyncio.Queue, Agent 执行时推送事件, 
 SSE 接口消费事件推送给前端。
 
 事件类型：
@@ -11,7 +11,7 @@ SSE 接口消费事件推送给前端。
 - task_end
 - error
 
-事件同时持久化到数据库（TaskEventRecord 表），
+事件同时持久化到数据库 (TaskEventRecord 表) , 
 便于历史任务的事件流回放。
 """
 
@@ -60,9 +60,9 @@ def get_event_queue(task_id: str) -> asyncio.Queue[TaskEvent | None]:
 
 
 def _persist_event(event: TaskEvent) -> None:
-    """将事件持久化到数据库（独立 Session，避免线程问题）。
+    """将事件持久化到数据库（独立 Session, 避免线程问题）。
 
-    持久化失败不影响事件推送，仅记录警告。
+    持久化失败不影响事件推送, 仅记录警告。
     """
     try:
         from app.models.db import SessionLocal
@@ -90,12 +90,12 @@ def _persist_event(event: TaskEvent) -> None:
 
 
 async def emit_event(event: TaskEvent) -> None:
-    """推送事件到对应任务的队列，并持久化到数据库。"""
+    """推送事件到对应任务的队列, 并持久化到数据库。"""
     queue = get_event_queue(event.task_id)
     try:
         queue.put_nowait(event)
     except asyncio.QueueFull:
-        logger.warning(f"任务 {event.task_id} 事件队列已满，丢弃事件: {event.event}")
+        logger.warning(f"任务 {event.task_id} 事件队列已满, 丢弃事件: {event.event}")
     # 持久化到数据库（用于历史回放）
     _persist_event(event)
     logger.debug(
@@ -105,7 +105,7 @@ async def emit_event(event: TaskEvent) -> None:
 
 
 async def emit_end_signal(task_id: str) -> None:
-    """推送结束哨兵，SSE 消费后关闭连接。"""
+    """推送结束哨兵, SSE 消费后关闭连接。"""
     queue = get_event_queue(task_id)
     await queue.put(None)
 

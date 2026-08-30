@@ -2,5 +2,9 @@
     "cSpell.words": [
         "shenyuan",
         "zhice"
-    ]
+    ],
+    // 后端 .env 环境文件：供 Python 调试器与终端注入环境变量
+    "python.envFile": "${workspaceFolder}/zhice-shenyuan/backend/.env",
+    // 让终端也加载 .env 中的环境变量
+    "python.terminal.useEnvFile": true
 }

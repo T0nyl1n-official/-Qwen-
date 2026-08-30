@@ -19,6 +19,8 @@ export class SSEClient {
   private retryCount = 0
   private reconnectTimer: number | null = null
   private manualClosed = false
+  // 已收到任务结束事件：断开后不再重连，避免 3s 循环
+  private receivedEnd = false
 
   constructor(taskId: string) {
     this.taskId = taskId
@@ -34,6 +36,7 @@ export class SSEClient {
 
   connect(): void {
     this.manualClosed = false
+    this.receivedEnd = false
     this.retryCount = 0
     this._open()
   }
@@ -57,11 +60,18 @@ export class SSEClient {
       this.es.addEventListener(type, (e: MessageEvent) => {
         try {
           const data: TaskEvent = JSON.parse(e.data)
+          // 收到任务结束事件：置位结束标志，随后主动关闭连接跳出重连循环
+          if (type === 'task_end') {
+            this.receivedEnd = true
+          }
           const handlers = this.handlers.get(type) || []
           handlers.forEach((h) => h(data))
           // 同时触发通配符
           const wildcard = this.handlers.get('*') || []
           wildcard.forEach((h) => h(data))
+          if (type === 'task_end') {
+            this.close()
+          }
         } catch (err) {
           console.warn('SSE 解析失败:', err, e.data)
         }
@@ -86,7 +96,7 @@ export class SSEClient {
   }
 
   private _scheduleReconnect(): void {
-    if (this.manualClosed) return
+    if (this.manualClosed || this.receivedEnd) return
     if (this.retryCount >= MAX_RETRIES) {
       console.error(`SSE 重连失败：已达最大重试次数 ${MAX_RETRIES}`)
       return

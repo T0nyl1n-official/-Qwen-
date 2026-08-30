@@ -52,6 +52,87 @@ def get_call_records() -> list[CallRecord]:
 # ============================================================
 # Mock 响应数据
 # ============================================================
+def _mock_quick_answer(prompt: str) -> str:
+    """快速模式 Mock 回答（依据问题关键词生成专业解答）。"""
+    p = prompt.lower()
+    if "甜点" in p or "预测" in p:
+        return (
+            "## 甜点区预测要点\n\n"
+            "1. **主控因素**：深层碳酸盐岩甜点区主要受断裂-热液流体-溶蚀改造耦合控制，"
+            "构造转换带附近裂缝密度最高，对应高产气层。\n"
+            "2. **技术路线**：地震相干体/曲率/蚂蚁体属性识别裂缝发育带；"
+            "图神经网络（GNN）构建断裂-储层拓扑图；贝叶斯融合多源证据输出甜点概率图。\n"
+            "3. **验证指标**：F1-Score、AUC-ROC、预测区与试油区交并比（IOU）。\n\n"
+            "> 依据文献证据：断裂带附近溶蚀孔洞发育，孔隙度提升 8-15%；"
+            "构造转换带附近平均孔隙度 9.2%，明显高于非转换带（4.1%）。"
+        )
+    if "裂缝" in p or "断裂" in p or "断层" in p:
+        return (
+            "## 裂缝与断裂识别\n\n"
+            "1. **识别手段**：相干体、曲率、蚂蚁体地震属性；FMI 成像测井量化裂缝密度与方向。\n"
+            "2. **发育规律**：构造转换带附近裂缝密度最高，微裂缝网络提升储层渗流能力。\n"
+            "3. **勘探意义**：裂缝带附近溶蚀孔洞发育，是优质储层与甜点区预测的重要约束。\n\n"
+            "> 依据文献证据：高伽马异常带与裂缝发育带空间重合，指示有利储集空间。"
+        )
+    if "储层" in p or "碳酸盐" in p or "孔" in p:
+        return (
+            "## 深层碳酸盐岩储层\n\n"
+            "1. **储层类型**：以裂缝-孔洞型为主，受多期构造运动与热液溶蚀改造叠加影响。\n"
+            "2. **主控因素**：断裂活动为热液流体提供运移通道，热液流体对碳酸盐岩进行溶蚀改造。\n"
+            "3. **评价参数**：测井 GR/RT/AC/CNL/DEN 多曲线联合反演孔隙度、渗透率与饱和度。\n\n"
+            "> 依据文献证据：研究区二叠系-三叠系碳酸盐岩经历多期构造运动，"
+            "微裂缝网络提升渗流能力。"
+        )
+    if "证据" in p or "依据" in p or "参考" in p:
+        return (
+            "## 证据支持\n\n"
+            "1. 文献表明断裂带附近溶蚀孔洞发育，孔隙度提升 8-15%。\n"
+            "2. 测井数据显示高伽马异常带与裂缝发育带空间重合。\n"
+            "3. 构造转换带附近裂缝密度最高，对应高产气层。\n\n"
+            "> 以上证据来自上传文献与公开 DOI 校验引用，可追溯至证据链。"
+        )
+    return (
+        "## 综合解答\n\n"
+        "根据当前文献资料，油气勘探中的储层预测需综合地震属性、测井解释与多因素耦合建模。\n"
+        "1. **数据基础**：测井曲线（GR/RT/AC/CNL/DEN）、三维地震工区、盆地构造演化资料。\n"
+        "2. **分析方法**：属性分析 + 机器学习（随机森林/XGBoost）+ 图神经网络。\n"
+        "3. **核心结论**：断裂-热液-溶蚀耦合作用控制深层碳酸盐岩优质储层发育。\n\n"
+        "如需更具体的结论，请补充研究区域或数据维度，我可以继续追问分析。"
+    )
+
+
+def _mock_followup_answer(prompt: str) -> str:
+    """任务追问 Mock 回答（结合任务背景与文献证据）。"""
+    p = prompt.lower()
+    if "证据" in p or "依据" in p or "为什么" in p or "依据" in p:
+        return (
+            "## 追问解答：假设依据\n\n"
+            "该任务的最新假设《断裂-热液流体-溶蚀改造耦合控制深层碳酸盐岩优质储层发育》"
+            "依据以下证据：\n"
+            "1. 文献显示断裂带附近溶蚀孔洞发育，孔隙度提升 8-15%。\n"
+            "2. 测井数据指示高伽马异常带与裂缝发育带空间重合。\n"
+            "3. 构造转换带附近裂缝密度最高，对应高产气层。\n\n"
+            "> 这些证据均可追溯至任务证据链，来源真实、DOI 已校验。"
+        )
+    if "下一步" in p or "验证" in p or "实验" in p:
+        return (
+            "## 追问解答：验证方案\n\n"
+            "建议按以下路径验证假设：\n"
+            "1. **数据补充**：采集高分辨率地震属性体、FMI 成像测井、流体包裹体分析、岩心薄片鉴定。\n"
+            "2. **模型验证**：5 口井留一交叉验证 + 2 口验证井外部测试，评估 F1 与 AUC。\n"
+            "3. **试油标定**：用试油试采数据标定储层产能，验证甜点区预测概率图。\n\n"
+            "> 依据文献：GNN + XGBoost 集成模型初步测试 F1=0.78，优于单属性阈值基线。"
+        )
+    return (
+        "## 追问解答\n\n"
+        "结合该任务的研究背景与文献证据：\n"
+        "1. 深层碳酸盐岩储层非均质性强，优质储层预测精度是核心难点。\n"
+        "2. 断裂-热液-溶蚀耦合机制是甜点区形成的关键控制因素。\n"
+        "3. 建议在构造转换带附近优先开展高分辨率属性分析与试油验证。\n\n"
+        "> 如需进一步检索文献，请继续追问具体方向。"
+    )
+
+
 def _mock_response(prompt: str, system: str | None) -> tuple[str, int]:
     """根据 prompt 关键词返回预置响应。
 
@@ -59,6 +140,23 @@ def _mock_response(prompt: str, system: str | None) -> tuple[str, int]:
         (response_text, token_usage)
     """
     prompt_lower = prompt.lower()
+
+    # ===== 上下文压缩（快速模式记忆压缩引擎） =====
+    if system and "压缩引擎" in system:
+        return (
+            "用户关注深层碳酸盐岩储层主控因素（断裂与热液溶蚀耦合）；"
+            "已解答甜点区预测的技术路线（地震属性+GNN+贝叶斯融合）与验证指标；"
+            "随后围绕裂缝识别手段与证据支撑展开追问。",
+            120,
+        )
+
+    # ===== 快速模式问答（必须先于"文献"关键词匹配） =====
+    if system and "快速问答模式" in system:
+        return _mock_quick_answer(prompt), 520
+
+    # ===== 专家模式任务追问 =====
+    if system and "任务追问模式" in system:
+        return _mock_followup_answer(prompt), 560
 
     # ===== 假设生成（优先匹配，因为 prompt 可能包含"摘要"等文献关键词） =====
     if any(k in prompt_lower for k in ("假设", "hypothesis", "problem_statement", "paper_title")):
@@ -152,32 +250,32 @@ def _mock_response(prompt: str, system: str | None) -> tuple[str, int]:
             ),
             "references": [
                 {
-                    "title": "深层碳酸盐岩储层裂缝发育特征与成因机制",
-                    "authors": ["张三", "李四", "王五"],
-                    "year": 2023,
-                    "journal": "石油勘探与开发",
-                    "doi": "10.1016/j.marpetgeo.2019.08.004",
+                    "title": "Structurally controlled hydrothermal dolomite reservoir facies: An overview",
+                    "authors": ["Davies G.R.", "Smith L.B."],
+                    "year": 2006,
+                    "journal": "AAPG Bulletin",
+                    "doi": "10.1306/05220605164",
                 },
                 {
-                    "title": "热液流体对碳酸盐岩溶蚀改造的实验研究",
-                    "authors": ["Smith J.", "Brown K."],
-                    "year": 2022,
-                    "journal": "Marine and Petroleum Geology",
-                    "doi": "10.1016/j.sedge.2019.07.004",
+                    "title": "Types of Fluid Alteration and Developing Mechanism of Deep Marine Carbonate Reservoirs",
+                    "authors": ["Zhu D.", "Liu Q.", "Zhang J.", "Ding Q.", "He Z.", "Zhang X."],
+                    "year": 2019,
+                    "journal": "Geofluids",
+                    "doi": "10.1155/2019/3630915",
                 },
                 {
-                    "title": "构造转换带对储层物性的控制作用",
-                    "authors": ["赵六", "钱七"],
-                    "year": 2024,
-                    "journal": "沉积学报",
-                    "doi": "10.1016/j.marpetgeo.2020.05.019",
+                    "title": "Sandstone vs. carbonate petroleum reservoirs: A global perspective on porosity-depth and porosity-permeability relationships",
+                    "authors": ["Ehrenberg S.N.", "Nadeau P.H."],
+                    "year": 2005,
+                    "journal": "AAPG Bulletin",
+                    "doi": "10.1306/11230404071",
                 },
                 {
-                    "title": "Graph Neural Networks for Fracture Network Characterization",
-                    "authors": ["Lee H.", "Park S.", "Kim D."],
-                    "year": 2023,
-                    "journal": "Geophysics",
-                    "doi": "10.1190/geo2023-0234.1",
+                    "title": "Carbonate Reservoir Characterization: An Integrated Approach",
+                    "authors": ["Lucia F.J."],
+                    "year": 2007,
+                    "journal": "Springer",
+                    "doi": "10.1007/978-3-540-72742-2",
                 },
             ],
         }

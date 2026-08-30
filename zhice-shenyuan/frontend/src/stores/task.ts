@@ -174,6 +174,8 @@ export const useTaskStore = defineStore('task', () => {
       if (currentTask.value?.project_id) {
         await refreshTaskList(currentTask.value.project_id)
       }
+      // 任务已结束，关闭 SSE 连接避免 3s 循环重连
+      sseClient.value?.close()
     })
     sseClient.value.connect()
   }

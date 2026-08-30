@@ -1,7 +1,7 @@
 """报告导出服务。
 
 支持 Markdown / JSON / PDF 三种格式。
-PDF 导出使用 reportlab（无需系统级 cairo/pango 依赖）。
+PDF 导出使用 reportlab (无需系统级 cairo/pango 依赖) 。
 """
 
 from datetime import datetime

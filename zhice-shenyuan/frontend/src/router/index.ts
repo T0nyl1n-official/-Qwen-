@@ -16,6 +16,12 @@ const router = createRouter({
       meta: { title: '工作台' },
     },
     {
+      path: '/quick',
+      name: 'quick',
+      component: () => import('@/views/QuickQA.vue'),
+      meta: { title: '快速模式' },
+    },
+    {
       path: '/workspace/:taskId',
       name: 'workspace-task',
       component: () => import('@/views/Workspace.vue'),

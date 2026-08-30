@@ -1,0 +1,224 @@
+{
+  "total": 14,
+  "passed": 12,
+  "failed": 2,
+  "duration_sec": 257.3,
+  "task_id": "c23f79d6beb248bdbd8394ffcbe58659",
+  "project_id": "27f818dc99c84a0988bac763f583b3d2",
+  "file_ids": {
+    "sample_basin_context.txt": "640ea7bae17e4e468c2ce92ccd673f3e",
+    "sample_seismic.svg": "f1b8227ff33640cfb39fcc5cde9b25d6"
+  },
+  "agent_chain": [
+    "orchestrator",
+    "literature_mining",
+    "data_profiling",
+    "geo_expert",
+    "hypothesis_generator",
+    "critic",
+    "debate",
+    "experiment_designer",
+    "report_writer"
+  ],
+  "qwen_call_count": 13,
+  "all_passed": false,
+  "steps": [
+    {
+      "step": 1,
+      "name": "健康检查",
+      "ok": true,
+      "detail": "status=ok use_mock_llm=False",
+      "elapsed": 0.1,
+      "data": {
+        "status": "ok",
+        "app": "智策深源",
+        "version": "0.1.0",
+        "env": "development",
+        "use_mock_llm": false
+      }
+    },
+    {
+      "step": 2,
+      "name": "获取默认项目",
+      "ok": true,
+      "detail": "project_id=27f818dc99c84a0988bac763f583b3d2 name=深层碳酸盐岩储层甜点区预测（演示项目）",
+      "elapsed": 0.1,
+      "data": {
+        "project_id": "27f818dc99c84a0988bac763f583b3d2",
+        "name": "深层碳酸盐岩储层甜点区预测（演示项目）"
+      }
+    },
+    {
+      "step": 3,
+      "name": "上传文本文件",
+      "ok": true,
+      "detail": "file_id=640ea7bae17e4e468c2ce92ccd673f3e type=text",
+      "elapsed": 0.1,
+      "data": {
+        "file_id": "640ea7bae17e4e468c2ce92ccd673f3e",
+        "filename": "sample_basin_context.txt",
+        "file_type": "text",
+        "size": 2366,
+        "mime_type": "text/plain"
+      }
+    },
+    {
+      "step": 4,
+      "name": "上传图像文件",
+      "ok": true,
+      "detail": "file_id=f1b8227ff33640cfb39fcc5cde9b25d6 type=image",
+      "elapsed": 0.2,
+      "data": {
+        "file_id": "f1b8227ff33640cfb39fcc5cde9b25d6",
+        "filename": "sample_seismic.svg",
+        "file_type": "image",
+        "size": 6325,
+        "mime_type": "image/svg+xml"
+      }
+    },
+    {
+      "step": 5,
+      "name": "列出文件",
+      "ok": true,
+      "detail": "文件数=18",
+      "elapsed": 0.2,
+      "data": {
+        "count": 18
+      }
+    },
+    {
+      "step": 6,
+      "name": "创建任务",
+      "ok": true,
+      "detail": "task_id=c23f79d6beb248bdbd8394ffcbe58659 status=pending",
+      "elapsed": 0.2,
+      "data": {
+        "id": "c23f79d6beb248bdbd8394ffcbe58659",
+        "project_id": "27f818dc99c84a0988bac763f583b3d2",
+        "title": "真实测试-碳酸盐岩甜点区预测",
+        "research_question": "某盆地深层碳酸盐岩储层甜点区的主控因素与预测方法",
+        "direction": "甜点区预测",
+        "status": "pending",
+        "error_message": null,
+        "started_at": null,
+        "finished_at": null,
+        "created_at": "2026-08-26T07:57:28",
+        "updated_at": "2026-08-26T07:57:28"
+      }
+    },
+    {
+      "step": 7,
+      "name": "SSE 监听 + 轮询",
+      "ok": false,
+      "detail": "终态=running Agent链=['orchestrator', 'literature_mining', 'data_profiling', 'geo_expert', 'hypothesis_generator', 'critic', 'debate', 'experiment_designer', 'report_writer']",
+      "elapsed": 257.2,
+      "data": {
+        "final_status": "running",
+        "agent_chain": [
+          "orchestrator",
+          "literature_mining",
+          "data_profiling",
+          "geo_expert",
+          "hypothesis_generator",
+          "critic",
+          "debate",
+          "experiment_designer",
+          "report_writer"
+        ]
+      }
+    },
+    {
+      "step": 9,
+      "name": "Agent 执行记录",
+      "ok": true,
+      "detail": "数量=9 类型=['orchestrator', 'literature_mining', 'data_profiling', 'geo_expert', 'hypothesis_generator', 'critic', 'debate', 'experiment_designer', 'report_writer']",
+      "elapsed": 257.3,
+      "data": {
+        "count": 9,
+        "agent_types": [
+          "orchestrator",
+          "literature_mining",
+          "data_profiling",
+          "geo_expert",
+          "hypothesis_generator",
+          "critic",
+          "debate",
+          "experiment_designer",
+          "report_writer"
+        ]
+      }
+    },
+    {
+      "step": 10,
+      "name": "假设生成",
+      "ok": true,
+      "detail": "假设数=1 字段数=19",
+      "elapsed": 257.3,
+      "data": {
+        "count": 1,
+        "field_count": 19
+      }
+    },
+    {
+      "step": 11,
+      "name": "证据列表（RAG 降级验证）",
+      "ok": true,
+      "detail": "证据数=10 类型分布={'地质术语': 1, '数据总结': 1, '文献': 4, '地质知识': 1, '实验设计': 1, '辩论记录': 1, '批判审查': 1} 知识库检索=0（应=0）",
+      "elapsed": 257.3,
+      "data": {
+        "count": 10,
+        "types": {
+          "地质术语": 1,
+          "数据总结": 1,
+          "文献": 4,
+          "地质知识": 1,
+          "实验设计": 1,
+          "辩论记录": 1,
+          "批判审查": 1
+        },
+        "rag_count": 0
+      }
+    },
+    {
+      "step": 12,
+      "name": "最终报告",
+      "ok": false,
+      "detail": "报告字数=0 标题=",
+      "elapsed": 257.3,
+      "data": {
+        "content_length": 0
+      }
+    },
+    {
+      "step": 13,
+      "name": "导出报告",
+      "ok": true,
+      "detail": "字节数=3346 content-type=text/markdown; charset=utf-8",
+      "elapsed": 257.3,
+      "data": {
+        "bytes": 3346
+      }
+    },
+    {
+      "step": 14,
+      "name": "Qwen 调用记录（真实模式凭证）",
+      "ok": true,
+      "detail": "总调用=13 real调用=13 mock调用=0",
+      "elapsed": 257.3,
+      "data": {
+        "total": 13,
+        "real": 13
+      }
+    },
+    {
+      "step": 15,
+      "name": "图像解析（CV 降级验证）",
+      "ok": true,
+      "detail": "fault_segmentation.available=False message=未配置断层分割模型权重或权重加载失败",
+      "elapsed": 257.3,
+      "data": {
+        "available": false
+      }
+    }
+  ]
+}

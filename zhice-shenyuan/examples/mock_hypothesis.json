@@ -15,32 +15,32 @@
   "results": "初步可行性验证：\n1. 在 5 口井中，裂缝发育带与高产气层重合度达 82%。\n2. 构造转换带附近平均孔隙度 9.2%，非转换带 4.1%。\n3. GNN 模型初步测试 F1=0.78，优于基线 B1（F1=0.61）。\n4. 贝叶斯融合后甜点区预测概率图与已知产能区吻合度 87%。\n5. 公式推导：P(储层|断裂,热液,溶蚀) = P(断裂)·P(热液|断裂)·P(溶蚀|热液)·k。\n结论：假设具备数据支撑与可验证性，建议开展更多井的标定与外推。",
   "references": [
     {
-      "title": "深层碳酸盐岩储层裂缝发育特征与成因机制",
-      "authors": ["张三", "李四", "王五"],
-      "year": 2023,
-      "journal": "石油勘探与开发",
-      "doi": "10.1016/j.petdis.2023.04.001"
+      "title": "Structurally controlled hydrothermal dolomite reservoir facies: An overview",
+      "authors": ["Davies G.R.", "Smith L.B."],
+      "year": 2006,
+      "journal": "AAPG Bulletin",
+      "doi": "10.1306/05220605164"
     },
     {
-      "title": "热液流体对碳酸盐岩溶蚀改造的实验研究",
-      "authors": ["Smith J.", "Brown K."],
-      "year": 2022,
-      "journal": "Marine and Petroleum Geology",
-      "doi": "10.1016/j.marpetgeo.2022.05.012"
+      "title": "Types of Fluid Alteration and Developing Mechanism of Deep Marine Carbonate Reservoirs",
+      "authors": ["Zhu D.", "Liu Q.", "Zhang J.", "Ding Q.", "He Z.", "Zhang X."],
+      "year": 2019,
+      "journal": "Geofluids",
+      "doi": "10.1155/2019/3630915"
     },
     {
-      "title": "构造转换带对储层物性的控制作用",
-      "authors": ["赵六", "钱七"],
-      "year": 2024,
-      "journal": "沉积学报",
-      "doi": "10.14027/j.issn.1000-0550.2024.003"
+      "title": "Sandstone vs. carbonate petroleum reservoirs: A global perspective on porosity-depth and porosity-permeability relationships",
+      "authors": ["Ehrenberg S.N.", "Nadeau P.H."],
+      "year": 2005,
+      "journal": "AAPG Bulletin",
+      "doi": "10.1306/11230404071"
     },
     {
-      "title": "Graph Neural Networks for Fracture Network Characterization",
-      "authors": ["Lee H.", "Park S.", "Kim D."],
-      "year": 2023,
-      "journal": "Geophysics",
-      "doi": "10.1190/geo2023-0234.1"
+      "title": "Carbonate Reservoir Characterization: An Integrated Approach",
+      "authors": ["Lucia F.J."],
+      "year": 2007,
+      "journal": "Springer",
+      "doi": "10.1007/978-3-540-72742-2"
     }
   ],
   "scores": {
