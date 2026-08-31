@@ -23,6 +23,7 @@ class TaskOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: str
+    task_code: str | None = None
     project_id: str
     title: str
     research_question: str

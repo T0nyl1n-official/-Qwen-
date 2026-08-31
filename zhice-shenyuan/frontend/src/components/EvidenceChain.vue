@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTaskStore } from '@/stores/task'
+import MarkdownView from '@/components/MarkdownView.vue'
 import type { EvidenceOut } from '@/types/api'
 
 const taskStore = useTaskStore()
@@ -60,7 +61,9 @@ function confidenceColor(c: number | null): string {
             :key="ev.id"
             class="evidence-item"
           >
-            <div class="ev-content">{{ ev.content }}</div>
+            <div class="ev-content">
+              <MarkdownView :source="ev.content" />
+            </div>
             <div class="ev-source" v-if="ev.source_title">
               <el-icon><Document /></el-icon>
               <span class="src-title">{{ ev.source_title }}</span>
@@ -145,7 +148,6 @@ function confidenceColor(c: number | null): string {
   line-height: 1.5;
   color: var(--zs-text);
   margin-bottom: 6px;
-  white-space: pre-wrap;
 }
 .ev-source {
   display: flex;

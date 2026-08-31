@@ -2,6 +2,7 @@
 import { ref, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { submitFollowup, listFollowups } from '@/api'
+import { toLocalDate } from '@/utils/datetime'
 import type { FollowupOut } from '@/types/api'
 
 const props = defineProps<{ taskId: string }>()
@@ -46,7 +47,7 @@ async function ask() {
 }
 
 function fmtTime(s: string) {
-  return new Date(s).toLocaleString('zh-CN', {
+  return toLocalDate(s).toLocaleString('zh-CN', {
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
@@ -88,7 +89,7 @@ function fmtTime(s: string) {
       <el-input
         v-model="question"
         type="textarea"
-        :rows="2"
+        :rows="6"
         resize="none"
         placeholder="针对当前研究继续提问，例如：进一步检索该构造带的应力场演化证据..."
         maxlength="4000"

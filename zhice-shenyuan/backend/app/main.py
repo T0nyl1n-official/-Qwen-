@@ -15,7 +15,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from app import __app_name__, __version__
-from app.api import debate, feedback, files, followup, hypotheses, quick, report, tasks, events, projects
+from app.api import (
+    auth,
+    debate,
+    feedback,
+    files,
+    followup,
+    hypotheses,
+    knowledge,
+    quick,
+    report,
+    tasks,
+    events,
+    projects,
+)
 from app.config import get_settings
 from app.models import init_db
 from app.schemas.settings import SettingsOut, SettingsUpdate, SettingsUpdateResponse
@@ -63,7 +76,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ===== 令牌桶全局准入限流（防穿透与雪崩） =====
+# 最后添加的中间件最先执行；放在 CORS 之后保证所有 /api 请求都被限流
+from app.core.limiter import TokenBucketMiddleware
+
+app.add_middleware(TokenBucketMiddleware)
+
 # ===== 路由挂载 =====
+app.include_router(auth.router, prefix="/api/auth", tags=["认证"])
+app.include_router(knowledge.router, prefix="/api/knowledge", tags=["知识库管理"])
 app.include_router(projects.router, prefix="/api/projects", tags=["项目"])
 app.include_router(files.router, prefix="/api/files", tags=["文件"])
 app.include_router(tasks.router, prefix="/api/tasks", tags=["任务"])

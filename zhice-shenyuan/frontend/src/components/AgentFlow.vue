@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTaskStore } from '@/stores/task'
+import { toLocalDate } from '@/utils/datetime'
 import { AGENT_LABELS, STATUS_LABELS } from '@/types/api'
 
 const taskStore = useTaskStore()
@@ -103,7 +104,7 @@ const isLegacyFinishedTask = computed(() => {
           <span v-else>等待任务启动...</span>
         </div>
         <div v-for="(e, i) in eventLog" :key="i" class="log-item">
-          <span class="log-time">{{ new Date(e.timestamp).toLocaleTimeString() }}</span>
+          <span class="log-time">{{ toLocalDate(e.timestamp).toLocaleTimeString() }}</span>
           <el-tag
             size="small"
             :type="e.event === 'error' ? 'danger' : e.event === 'task_end' ? 'success' : 'primary'"

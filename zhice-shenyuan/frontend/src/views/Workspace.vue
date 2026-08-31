@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, computed, watch } from 'vue'
+import { onMounted, onUnmounted, onBeforeUnmount, ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
@@ -20,6 +20,77 @@ const taskStore = useTaskStore()
 const activeTab = ref('evidence')
 // 任务取消按钮 loading 状态
 const cancelling = ref(false)
+
+// ===== 分栏可拖动（类似 IDE）=====
+// 左栏 / 右栏宽度（px），通过分隔条拖动调整
+const containerEl = ref<HTMLElement | null>(null)
+const leftWidth = ref(320)
+const rightWidth = ref(380)
+
+const MIN_LEFT = 240
+const MAX_LEFT = 520
+const MIN_RIGHT = 300
+const MAX_RIGHT = 640
+const MIN_CENTER = 360
+// 预留空间：容器内边距 + 分隔条 + 间隙（保证组件不超出边框 margin）
+const RESERVE = 72
+
+let dragging: { axis: 'left' | 'right'; startX: number; startWidth: number } | null = null
+
+function availableMax(axis: 'left' | 'right'): number {
+  const cw = containerEl.value?.clientWidth || 1200
+  // 扣除另一侧最小宽 + 中间最小宽 + 预留，保证三栏都在容器内且带 margin
+  const otherMin = axis === 'left' ? MIN_RIGHT : MIN_LEFT
+  const hardMax = axis === 'left' ? MAX_LEFT : MAX_RIGHT
+  return Math.min(hardMax, Math.max(axis === 'left' ? MIN_LEFT : MIN_RIGHT, cw - RESERVE - otherMin - MIN_CENTER))
+}
+
+function startDrag(axis: 'left' | 'right', e: MouseEvent) {
+  e.preventDefault()
+  dragging = {
+    axis,
+    startX: e.clientX,
+    startWidth: axis === 'left' ? leftWidth.value : rightWidth.value,
+  }
+  window.addEventListener('mousemove', onDragMove)
+  window.addEventListener('mouseup', endDrag)
+  document.body.style.cursor = 'col-resize'
+  document.body.style.userSelect = 'none'
+}
+
+function onDragMove(e: MouseEvent) {
+  if (!dragging) return
+  const dx = e.clientX - dragging.startX
+  // 左分隔条：右拉则左栏变宽；右分隔条：右栏贴右缘，右拉则右栏变窄、左拉则右栏变宽
+  let next =
+    dragging.axis === 'left' ? dragging.startWidth + dx : dragging.startWidth - dx
+  const min = dragging.axis === 'left' ? MIN_LEFT : MIN_RIGHT
+  next = Math.max(min, Math.min(next, availableMax(dragging.axis)))
+  if (dragging.axis === 'left') leftWidth.value = next
+  else rightWidth.value = next
+}
+
+function endDrag() {
+  dragging = null
+  window.removeEventListener('mousemove', onDragMove)
+  window.removeEventListener('mouseup', endDrag)
+  document.body.style.cursor = ''
+  document.body.style.userSelect = ''
+}
+
+function clampWidths() {
+  leftWidth.value = Math.min(leftWidth.value, availableMax('left'))
+  rightWidth.value = Math.min(rightWidth.value, availableMax('right'))
+}
+
+onMounted(() => {
+  window.addEventListener('resize', clampWidths)
+  clampWidths()
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', clampWidths)
+  endDrag()
+})
 
 // 状态标签类型与文案
 const statusTagType = computed(() => {
@@ -131,10 +202,10 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- 三栏布局 -->
-      <div class="three-column">
+      <!-- 三栏布局（分栏可拖动，类似 IDE） -->
+      <div ref="containerEl" class="three-column">
         <!-- 左栏：输入 -->
-        <aside class="col-left">
+        <aside class="col-left" :style="{ width: leftWidth + 'px' }">
           <div class="panel">
             <div class="panel-title">
               <el-icon><Upload /></el-icon>
@@ -155,6 +226,13 @@ onUnmounted(() => {
           </div>
         </aside>
 
+        <!-- 分隔条：左/中栏可拖动 -->
+        <div
+          class="resizer"
+          title="拖动调整左栏宽度"
+          @mousedown.prevent="startDrag('left', $event)"
+        />
+
         <!-- 中栏：Agent 流程 -->
         <main class="col-center">
           <div class="panel panel-flex">
@@ -171,8 +249,15 @@ onUnmounted(() => {
           </div>
         </main>
 
+        <!-- 分隔条：中/右栏可拖动 -->
+        <div
+          class="resizer"
+          title="拖动调整右栏宽度"
+          @mousedown.prevent="startDrag('right', $event)"
+        />
+
         <!-- 右栏：结果输出 -->
-        <aside class="col-right">
+        <aside class="col-right" :style="{ width: rightWidth + 'px' }">
           <div class="panel panel-flex">
             <el-tabs v-model="activeTab" class="result-tabs">
               <el-tab-pane label="证据链" name="evidence">
@@ -238,25 +323,46 @@ onUnmounted(() => {
 }
 .three-column {
   flex: 1;
-  display: grid;
-  grid-template-columns: 320px 1fr 380px;
-  gap: 12px;
+  display: flex;
+  gap: 8px;
   padding: 12px;
   overflow: hidden;
+  min-width: 0;
 }
 .col-left {
   display: flex;
   flex-direction: column;
   gap: 12px;
   overflow-y: auto;
+  flex-shrink: 0;
+  min-width: 0;
 }
 .col-center {
   display: flex;
   overflow: hidden;
+  flex: 1;
+  min-width: 0;
 }
 .col-right {
   display: flex;
   overflow: hidden;
+  flex-shrink: 0;
+  min-width: 0;
+}
+/* 可拖动分隔条（IDE 风格） */
+.resizer {
+  width: 6px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  background: transparent;
+  border-radius: 3px;
+  transition: background 0.2s;
+  align-self: stretch;
+}
+.resizer:hover,
+.resizer:active {
+  background: var(--zs-primary);
+  opacity: 0.35;
 }
 .panel {
   background: #fff;
@@ -291,6 +397,10 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
 }
+/* 右栏 Tabs 小 header：与面板左侧留出间距，避免紧贴边框 */
+.result-tabs :deep(.el-tabs__header) {
+  padding-left: 16px;
+}
 .result-tabs :deep(.el-tabs__content) {
   flex: 1;
   overflow-y: auto;
@@ -303,10 +413,11 @@ onUnmounted(() => {
   height: calc(100vh - 280px);
   min-height: 320px;
 }
-/* 响应式 */
+/* 窄屏时保持最小宽度不溢出，交由 JS 在 resize 时收紧 */
 @media (max-width: 1200px) {
   .three-column {
-    grid-template-columns: 280px 1fr 320px;
+    padding: 8px;
+    gap: 6px;
   }
 }
 </style>

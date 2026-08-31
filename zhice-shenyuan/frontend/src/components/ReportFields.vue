@@ -85,7 +85,7 @@ const fieldValues = computed(() => {
               </div>
             </template>
             <template v-else>
-              <pre class="field-text">{{ fieldValues[field.key] }}</pre>
+              <MarkdownView :source="fieldValues[field.key] || ''" />
             </template>
           </div>
         </div>
@@ -124,15 +124,6 @@ const fieldValues = computed(() => {
   padding: 12px 14px;
   max-height: 320px;
   overflow-y: auto;
-}
-.field-text {
-  font-family: inherit;
-  font-size: 13px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  word-break: break-word;
-  color: var(--zs-text);
-  margin: 0;
 }
 .ref-item {
   display: flex;

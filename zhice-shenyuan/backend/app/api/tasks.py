@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.db import get_db
+from app.models.db import get_db, next_task_code
 from app.models.tables import AgentRun, Task, TaskStatus
 from app.schemas.task import TaskCreateIn, TaskOut, AgentRunOut
 from app.services.task_runner import run_task_in_background
@@ -29,6 +29,7 @@ async def create_task(
         research_question=payload.research_question,
         direction=payload.direction,
         status=TaskStatus.PENDING.value,
+        task_code=next_task_code(db),
     )
     db.add(task)
     db.commit()

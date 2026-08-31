@@ -7,6 +7,7 @@ import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import ReportFields from '@/components/ReportFields.vue'
 import EvidenceChain from '@/components/EvidenceChain.vue'
 import ExperimentDesign from '@/components/ExperimentDesign.vue'
+import MarkdownView from '@/components/MarkdownView.vue'
 import HypothesisRadar from '@/components/charts/HypothesisRadar.vue'
 import { useTaskStore } from '@/stores/task'
 import { exportReport } from '@/api'
@@ -73,7 +74,7 @@ onMounted(async () => {
       <div class="report-header">
         <div class="header-left">
           <el-button :icon="Back" text @click="router.push('/workspace')">
-            返回工作台
+            返回专业模式
           </el-button>
           <el-divider direction="vertical" />
           <div class="header-info" v-if="taskStore.currentTask">
@@ -140,9 +141,9 @@ onMounted(async () => {
 
       <!-- 空状态 -->
       <div v-else-if="!hypothesis" class="empty-state">
-        <el-empty description="尚未生成假设，请先在工作台启动任务">
+        <el-empty description="尚未生成假设，请先在专业模式启动任务">
           <el-button type="primary" @click="router.push('/workspace')">
-            前往工作台
+            前往专业模式
           </el-button>
         </el-empty>
       </div>
@@ -174,7 +175,9 @@ onMounted(async () => {
             <el-icon><Tickets /></el-icon>
             <span>论文摘要</span>
           </div>
-          <div class="abstract-text">{{ hypothesis.paper_abstract }}</div>
+          <div class="abstract-text">
+            <MarkdownView :source="hypothesis.paper_abstract" />
+          </div>
         </div>
 
         <!-- 12 字段报告 -->
@@ -300,7 +303,7 @@ onMounted(async () => {
           <span>Markdown 预览</span>
         </div>
         <div v-if="taskStore.report?.markdown_content" class="md-preview zs-card">
-          <pre>{{ taskStore.report.markdown_content }}</pre>
+          <MarkdownView :source="taskStore.report.markdown_content" />
         </div>
       </div>
     </div>
@@ -476,14 +479,7 @@ onMounted(async () => {
 /* Markdown 预览 */
 .md-preview {
   overflow-x: auto;
-}
-.md-preview pre {
-  font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
-  font-size: 13px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  word-break: break-word;
-  color: var(--zs-text);
+  padding: 16px;
 }
 
 /* 假设评分区 */

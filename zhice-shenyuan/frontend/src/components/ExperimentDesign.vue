@@ -4,7 +4,7 @@ import { Aim, DataLine, TrendCharts, MapLocation } from '@element-plus/icons-vue
 import type { EvidenceOut } from '@/types/api'
 
 const props = defineProps<{
-  /** 证据链列表（从中筛选 evidence_type="实验设计"） */
+  /** 证据链列表 (从中筛选 evidence_type="实验设计")  */
   evidence: EvidenceOut[]
 }>()
 
@@ -67,14 +67,14 @@ const metrics = computed<Metric[]>(() => {
     .filter((l) => l.startsWith('- ') || l.match(/^\d+\./))
   return lines.map((line) => {
     const text = line.replace(/^[-\d.]+\s*/, '').trim()
-    // 尝试提取目标值（括号内 "目标: xxx"）
+    // 尝试提取目标值 (括号内 "目标: xxx") 
     let target = ''
-    const targetMatch = text.match(/[（(]\s*目标[:：]\s*([^）)]+)[）)]/)
+    const targetMatch = text.match(/[ ((]\s*目标[:：]\s*([^) )]+)[) )]/)
     if (targetMatch) {
       target = targetMatch[1].trim()
     }
     // 去掉目标括号后的文本
-    const cleanText = text.replace(/[（(]\s*目标[:：]\s*[^）)]+[）)]/, '').trim()
+    const cleanText = text.replace(/[ ((]\s*目标[:：]\s*[^) )]+[) )]/, '').trim()
     const idx = cleanText.search(/[：:]/)
     if (idx > 0) {
       return {
@@ -139,7 +139,7 @@ function extractSection(md: string, heading: string): string | null {
       <div v-if="baselines.length" class="design-section">
         <div class="section-header">
           <el-icon :size="18" color="#1a56a8"><Aim /></el-icon>
-          <span class="section-title">Baselines（基线方法）</span>
+          <span class="section-title">Baselines (基线方法) </span>
           <el-tag type="primary" size="small" effect="plain">
             {{ baselines.length }} 个
           </el-tag>
@@ -163,7 +163,7 @@ function extractSection(md: string, heading: string): string | null {
       <div v-if="metrics.length" class="design-section">
         <div class="section-header">
           <el-icon :size="18" color="#059669"><DataLine /></el-icon>
-          <span class="section-title">Metrics（评估指标）</span>
+          <span class="section-title">Metrics (评估指标) </span>
           <el-tag type="success" size="small" effect="plain">
             {{ metrics.length }} 个
           </el-tag>
@@ -202,7 +202,9 @@ function extractSection(md: string, heading: string): string | null {
           <el-icon :size="18" color="#d97706"><MapLocation /></el-icon>
           <span class="section-title">验证路径</span>
         </div>
-        <div class="path-box">{{ validationPath }}</div>
+        <div class="path-box">
+          <MarkdownView :source="validationPath" />
+        </div>
       </div>
 
       <!-- 数据需求 -->
@@ -211,7 +213,9 @@ function extractSection(md: string, heading: string): string | null {
           <el-icon :size="18" color="#8b5cf6"><DataLine /></el-icon>
           <span class="section-title">数据需求</span>
         </div>
-        <div class="path-box">{{ dataRequirements }}</div>
+        <div class="path-box">
+          <MarkdownView :source="dataRequirements" />
+        </div>
       </div>
 
       <!-- 实施步骤 -->
@@ -301,7 +305,6 @@ function extractSection(md: string, heading: string): string | null {
   font-size: 13px;
   line-height: 1.7;
   color: var(--zs-text);
-  white-space: pre-wrap;
   word-break: break-word;
 }
 

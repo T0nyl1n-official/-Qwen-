@@ -99,7 +99,7 @@ function goDemo() {
         <div class="hero-actions">
           <el-button type="primary" size="large" round @click="goWorkspace">
             <el-icon><Monitor /></el-icon>
-            <span>进入工作台</span>
+            <span>进入专业模式</span>
           </el-button>
           <el-button size="large" round @click="goQuick">
             <el-icon><ChatDotRound /></el-icon>

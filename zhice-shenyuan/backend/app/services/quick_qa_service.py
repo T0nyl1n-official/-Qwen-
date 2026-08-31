@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from loguru import logger
@@ -26,6 +27,7 @@ from app.models.tables import (
     QuickSession,
     Task,
     TaskFollowup,
+    TaskStatus,
 )
 from app.services.qwen_client import get_qwen_client
 from app.services.rag_service import get_rag_service
@@ -42,12 +44,18 @@ class QuickQAService:
     # ------------------------------------------------------------
     # 快速模式：直接询问 / 追问（带记忆 + 压缩）
     # ------------------------------------------------------------
-    async def chat(self, session_id: str, question: str) -> dict[str, Any]:
+    async def chat(
+        self,
+        session_id: str,
+        question: str,
+        task_ids: list[str] | None = None,
+    ) -> dict[str, Any]:
         """在指定会话中回答用户问题。
 
         Args:
             session_id: 会话 ID
             question: 用户问题
+            task_ids: 可选，以哪些已完成专家任务的研究成果/记忆为基础（多选）
 
         Returns:
             {
@@ -60,6 +68,10 @@ class QuickQAService:
             session = db.get(QuickSession, session_id)
             if session is None:
                 raise ValueError(f"会话不存在: {session_id}")
+
+            # 0. 加载所选专家任务的研究成果/记忆（可选）
+            task_ids = task_ids or []
+            tasks_text = self._load_tasks_memory(task_ids, db)
 
             # 1. RAG 检索增强：基于当前问题检索文献片段
             docs = await self._retrieve(question)
@@ -76,29 +88,40 @@ class QuickQAService:
             # 3. 上下文压缩：早期消息折叠为摘要
             compressed = await self._maybe_compress(session, all_messages, db)
 
-            # 4. 组装 prompt（摘要记忆 + 近期原文窗口 + 检索片段 + 当前问题）
+            # 4. 组装 prompt（摘要记忆 + 近期原文窗口 + 任务成果 + 检索片段 + 当前问题）
             recent = all_messages[-MAX_RECENT_MESSAGES:]
             prompt = self._build_prompt(
                 summary=session.summary,
                 recent=recent,
                 question=question,
                 context_text=context_text,
+                tasks_text=tasks_text,
             )
             system = (
                 "你是一位油气勘探与地质学领域的资深专家，正在「快速问答模式」下与用户对话。\n"
                 "对话背景说明：\n"
                 "- 【前文摘要】是早期对话的压缩记忆，仅作背景参考。\n"
                 "- 【历史对话】是近期的真实对话记录，回答时需保持上下文连贯，正确理解用户的追问。\n"
-                "- 严格基于【文献参考资料】回答，禁止虚构；文献证据不足时明确说明。"
+                "- 【任务研究成果与记忆】是用户选择的专家模式已完成任务，其中包含最新假设、证据链与既往追问记录，"
+                "请在此基础上展开探究，结论要与任务成果保持一致并做延伸分析。\n"
+                "- 严格基于【文献参考资料】回答，禁止虚构；文献证据不足时明确说明。\n"
+                "输出要求：\n"
+                "1. 将你的思考过程（推理、要点梳理）放在 [思考开始] 与 [思考结束] 之间，"
+                "[思考结束] 之后只输出最终回答正文。\n"
+                "2. 正文使用规范的 Markdown 格式（## 小节标题、**加粗**、有序/无序列表、必要时使用表格）"
+                "，结构清晰、条理分明。\n"
+                "3. 正文中不要复述你的身份、对话背景、任务成果等背景信息，"
+                "也不要输出「身份说明」「对话背景说明」「当前问题回应」等元信息小节，直接给出专业解答。"
             )
 
-            # 5. 调用 Qwen 生成回答
+            # 5. 调用 Qwen 生成回答（思考与正文分离）
             qwen = get_qwen_client()
-            answer = await qwen.chat(prompt, system=system, temperature=0.3)
+            raw = await qwen.chat(prompt, system=system, temperature=0.3)
+            thinking, answer = self._split_qa(raw)
 
             # 6. 保存本轮消息
             now_msgs = self._append_messages(
-                db, session, question, answer, docs
+                db, session, question, answer, docs, thinking
             )
             db.commit()
 
@@ -111,6 +134,7 @@ class QuickQAService:
             return {
                 "session_id": session_id,
                 "answer": answer,
+                "thinking": thinking,
                 "references": docs,
                 "compressed": compressed,
                 "summary": session.summary,
@@ -238,6 +262,63 @@ class QuickQAService:
             parts.append(f"[片段{i}]（来源: {source}）\n{doc.get('content', '')}")
         return "\n\n".join(parts)
 
+    @staticmethod
+    def _split_qa(text: str) -> tuple[str, str]:
+        """将模型输出拆分为 (思考过程, 正文)。
+
+        模型被要求用 [思考开始]...[思考结束] 包裹思考过程；
+        若模型未按约定输出，则尝试剔除常见的"元信息小节"
+        （身份说明 / 对话背景说明 / 当前问题回应 等自述性内容），
+        仅保留真正的回答正文，避免思考内容混入正文。
+        """
+        thinking = ""
+        answer = (text or "").strip()
+
+        # 1. 按约定标记拆分
+        m = re.search(r"\[思考开始\](.*?)\[思考结束\]", answer, re.DOTALL)
+        if m:
+            thinking = m.group(1).strip()
+            answer = re.sub(
+                r"\[思考开始\].*?\[思考结束\]", "", answer, flags=re.DOTALL
+            ).strip()
+
+        # 2. 无标记时，剔除元信息小节前缀（防止思考混入正文）
+        cut_markers = [
+            "当前问题回应",
+            "我的回答如下",
+            "回答如下",
+            "以下是回答",
+            "以下是我的回答",
+            "问题回应",
+        ]
+        for marker in cut_markers:
+            idx = answer.find(marker)
+            if idx >= 0:
+                after = answer[idx + len(marker):].lstrip("：: \n")
+                if after:
+                    answer = after
+                break
+
+        # 3. 剔除纯"元信息小节"开头的残留（如 "### 一、身份说明" 等）
+        answer = re.sub(
+            r"^(\s*#{1,6}\s*)?\s*[一二三四五六七八九十]+\s*[、.．]\s*"
+            r"(身份说明|背景说明|对话背景说明|当前问题回应|问题回应)[^\n]*\n*",
+            "",
+            answer,
+        ).strip()
+
+        # 4. 剔除开头的"复述提问"回显（如 "您问：xxx" / "用户问：xxx"）
+        while True:
+            stripped = re.sub(
+                r"^(您|用户|你|客人)?\s*问[：:]\s*[^\n]*\n?", "", answer
+            )
+            if stripped == answer:
+                break
+            answer = stripped
+        answer = answer.strip()
+
+        return thinking, answer
+
     async def _maybe_compress(
         self,
         session: QuickSession,
@@ -301,8 +382,17 @@ class QuickQAService:
         recent: list[QuickMessage],
         question: str,
         context_text: str,
+        tasks_text: str = "",
     ) -> str:
-        """组装快速模式的最终 prompt。"""
+        """组装快速模式的最终 prompt。
+
+        Args:
+            summary: 早期对话压缩摘要（前文记忆）
+            recent: 近期真实对话窗口
+            question: 用户当前问题
+            context_text: RAG 检索的文献片段
+            tasks_text: 所选已完成专家任务的研究成果/记忆（可选）
+        """
         parts: list[str] = []
         if summary:
             parts.append(f"【前文摘要】\n{summary}\n")
@@ -312,6 +402,8 @@ class QuickQAService:
                 who = "用户" if m.role == "user" else "助手"
                 lines.append(f"{who}: {m.content}")
             parts.append("【历史对话】\n" + "\n".join(lines) + "\n")
+        if tasks_text:
+            parts.append(f"【任务研究成果与记忆】\n{tasks_text}\n")
         parts.append(f"【文献参考资料】\n{context_text}\n")
         parts.append(f"【用户提问】\n{question}\n")
         parts.append("请给出结构清晰、专业严谨的解答：")
@@ -381,6 +473,58 @@ class QuickQAService:
         bg["evidence"] = [e.content[:150] for e in ev_list if e.content]
         return bg
 
+    def _load_tasks_memory(self, task_ids: list[str], db: Any) -> str:
+        """加载所选已完成专家任务的研究成果/记忆，组装为结构化上下文文本。
+
+        仅统计 status=success 的已完成任务；不存在的 ID 自动忽略。
+        内容包含：任务标题/专属编码、研究问题、研究方向、最新假设、
+        证据链要点与既往追问记录（最近 3 轮）。
+        """
+        if not task_ids:
+            return ""
+        stmt = select(Task).where(
+            Task.id.in_(task_ids),
+            Task.status == TaskStatus.SUCCESS.value,
+        )
+        tasks = db.execute(stmt).scalars().all()
+        if not tasks:
+            return ""
+
+        parts: list[str] = []
+        for task in tasks:
+            bg = self._load_task_background(task, db)
+            lines: list[str] = []
+            header = f"【任务 {task.task_code or task.id}】{task.title}"
+            lines.append(header)
+            lines.append(f"研究问题: {task.research_question}")
+            lines.append(f"研究方向: {task.direction}")
+            if bg.get("hypothesis_title"):
+                lines.append(f"最新假设: {bg['hypothesis_title']}")
+            if bg.get("hypothesis_rationale"):
+                lines.append(f"假设依据: {bg['hypothesis_rationale'][:600]}")
+            if bg.get("evidence"):
+                lines.append(
+                    "证据链要点:\n"
+                    + "\n".join(f"- {e}" for e in bg["evidence"][:8])
+                )
+            # 既往追问记录（最近 3 轮），作为任务记忆的一部分
+            fup_stmt = (
+                select(TaskFollowup)
+                .where(TaskFollowup.task_id == task.id)
+                .order_by(TaskFollowup.created_at.asc(), TaskFollowup.id.asc())
+            )
+            followups = db.execute(fup_stmt).scalars().all()[-3:]
+            if followups:
+                fl = []
+                for f in followups:
+                    fl.append(f"追问: {f.question}")
+                    fl.append(f"答复: {f.answer[:300]}")
+                lines.append("既往追问记录:\n" + "\n".join(fl))
+            parts.append("\n".join(lines))
+
+        logger.info(f"[quick] 加载任务成果记忆: {len(tasks)} 个已完成任务")
+        return "\n\n".join(parts)
+
     def _append_messages(
         self,
         db: Any,
@@ -388,6 +532,7 @@ class QuickQAService:
         question: str,
         answer: str,
         docs: list[dict[str, Any]],
+        thinking: str | None = None,
     ) -> int:
         """保存本轮 用户提问 + 助手回答，返回消息总数。"""
         from datetime import datetime, timedelta, timezone
@@ -408,6 +553,7 @@ class QuickQAService:
                 session_id=session.id,
                 role="assistant",
                 content=answer,
+                thinking=thinking or None,
                 references=docs or None,
                 tokens=len(answer),
                 created_at=now + timedelta(microseconds=1),

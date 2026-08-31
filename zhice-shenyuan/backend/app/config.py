@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     rag_enabled: bool = Field(default=False, alias="RAG_ENABLED")
     rag_faiss_dir: Path = Field(default=Path("data/rag_faiss_db"), alias="RAG_FAISS_DIR")
     rag_embed_model: str = Field(default="BAAI/bge-small-zh-v1.5", alias="RAG_EMBED_MODEL")
+    # embedding 模型加载/下载超时（秒）；超时则自动降级为文本相似度去重
+    rag_embed_timeout: int = Field(default=45, alias="RAG_EMBED_TIMEOUT")
     rag_top_k: int = Field(default=3, alias="RAG_TOP_K")
     hf_endpoint: str = Field(default="https://hf-mirror.com", alias="HF_ENDPOINT")
 
@@ -71,6 +73,28 @@ class Settings(BaseSettings):
     # ===== CORS =====
     frontend_origin: str = Field(
         default="http://localhost:5173", alias="FRONTEND_ORIGIN"
+    )
+
+    # ===== JWT 认证 =====
+    jwt_secret: str = Field(
+        default="zhice-shenyuan-dev-secret-change-me-in-prod", alias="JWT_SECRET"
+    )
+    jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
+    # 登录态有效期（分钟），默认 24 小时
+    jwt_expire_minutes: int = Field(default=1440, alias="JWT_EXPIRE_MINUTES")
+
+    # ===== 令牌桶限流（准入控制，防穿透与雪崩） =====
+    # 全局 API 准入：容量 + 每秒补充速率（非常宽裕，仅在突发洪峰时触发 429）
+    ratelimit_global_capacity: int = Field(
+        default=500, alias="RATELIMIT_GLOBAL_CAPACITY"
+    )
+    ratelimit_global_refill: float = Field(
+        default=200.0, alias="RATELIMIT_GLOBAL_REFILL"
+    )
+    # 认证接口（登录/注册）按 IP 单独限流：容量 + 每秒补充速率（防暴力破解）
+    ratelimit_auth_capacity: int = Field(default=10, alias="RATELIMIT_AUTH_CAPACITY")
+    ratelimit_auth_refill: float = Field(
+        default=0.2, alias="RATELIMIT_AUTH_REFILL"
     )
 
     @property
@@ -192,6 +216,17 @@ def _write_env_file(settings: Settings) -> None:
         "",
         "# ===== CORS =====",
         f"FRONTEND_ORIGIN={settings.frontend_origin}",
+        "",
+        "# ===== JWT 认证 =====",
+        f"JWT_SECRET={settings.jwt_secret}",
+        f"JWT_ALGORITHM={settings.jwt_algorithm}",
+        f"JWT_EXPIRE_MINUTES={settings.jwt_expire_minutes}",
+        "",
+        "# ===== 令牌桶限流（准入控制） =====",
+        f"RATELIMIT_GLOBAL_CAPACITY={settings.ratelimit_global_capacity}",
+        f"RATELIMIT_GLOBAL_REFILL={settings.ratelimit_global_refill}",
+        f"RATELIMIT_AUTH_CAPACITY={settings.ratelimit_auth_capacity}",
+        f"RATELIMIT_AUTH_REFILL={settings.ratelimit_auth_refill}",
         "",
         "# ===== 应用 =====",
         f"APP_NAME={settings.app_name}",

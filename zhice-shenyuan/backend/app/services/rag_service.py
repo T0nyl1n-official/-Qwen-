@@ -142,7 +142,7 @@ class RAGService:
         )
 
     async def retrieve(self, question: str, k: int | None = None) -> list[dict[str, Any]]:
-        """检索与问题相关的文献片段。
+        """检索与问题相关的文献片段（FAISS 语料 + 知识库自学习条目合并）。
 
         Args:
             question: 查询问题
@@ -151,32 +151,106 @@ class RAGService:
         Returns:
             检索结果列表，每条含 content/score/metadata；
             知识库不可用时返回空列表
+
+        自学习能力：检索完成后，将命中片段后台送入知识库服务自动分类入库
+        （带精确 + 相似双重去重，重复内容不会再次入库）。
         """
         self._ensure_initialized()
-        if not self._available:
-            return []
+        k = k or self._settings.rag_top_k
+        results: list[dict[str, Any]] = []
 
+        # 1. FAISS 语料检索（LangChain RAG，可用时）
+        if self._available:
+            try:
+                search_kwargs = {"k": k}
+                docs = await asyncio.to_thread(
+                    self._retriever.invoke, question, search_kwargs
+                )
+                for i, doc in enumerate(docs):
+                    results.append(
+                        {
+                            "content": doc.page_content,
+                            "score": float(getattr(doc, "_score", 0.0)) if hasattr(doc, "_score") else 0.0,
+                            "metadata": dict(doc.metadata) if doc.metadata else {},
+                            "rank": i + 1,
+                        }
+                    )
+            except Exception as e:
+                logger.warning(f"[rag] FAISS 检索失败: {e}")
+
+        # 2. 知识库（自学习条目 + 管理员维护条目）向量检索，合并结果
         try:
-            # LangChain retriever.invoke 同步，包装为异步
-            search_kwargs = {"k": k or self._settings.rag_top_k}
-            docs = await asyncio.to_thread(
-                self._retriever.invoke, question, search_kwargs
+            from app.services.knowledge_service import get_knowledge_service
+
+            kb_docs = await asyncio.to_thread(
+                get_knowledge_service().search, question, k
             )
-            results: list[dict[str, Any]] = []
-            for i, doc in enumerate(docs):
+            seen = {r["content"][:200] for r in results}
+            for kb in kb_docs:
+                if kb["content"][:200] in seen:
+                    continue
+                seen.add(kb["content"][:200])
                 results.append(
                     {
-                        "content": doc.page_content,
-                        "score": float(getattr(doc, "_score", 0.0)) if hasattr(doc, "_score") else 0.0,
-                        "metadata": dict(doc.metadata) if doc.metadata else {},
-                        "rank": i + 1,
+                        "content": kb["content"],
+                        "score": float(kb["score"]),
+                        "metadata": {
+                            "source": kb.get("source_ref") or kb.get("title") or "知识库",
+                            "knowledge_id": kb["id"],
+                            "category": kb["category"],
+                            "source": "knowledge_base",
+                        },
+                        "rank": 0,
                     }
                 )
-            logger.info(f"[rag] 检索完成: query={question[:50]}... | 结果数={len(results)}")
-            return results
         except Exception as e:
-            logger.warning(f"[rag] 检索失败: {e}")
-            return []
+            logger.debug(f"[rag] 知识库检索合并失败: {e}")
+
+        # 3. 重排（FAISS 分数与知识库分数统一按相似度降序）
+        results.sort(key=lambda r: r.get("score", 0.0), reverse=True)
+        for i, r in enumerate(results):
+            r["rank"] = i + 1
+        top = results[:k]
+
+        # 4. 自学习：将本次命中片段后台自动分类入库（去重由知识库服务保证）
+        if top:
+            try:
+                task = asyncio.create_task(self._learn_in_background(top))
+                # 避免任务引用被 GC 回收
+                self._learning_tasks: set = getattr(self, "_learning_tasks", set())
+                self._learning_tasks.add(task)
+                task.add_done_callback(self._learning_tasks.discard)
+            except Exception as e:
+                logger.debug(f"[rag] 触发自学习失败: {e}")
+
+        logger.info(f"[rag] 检索完成: query={question[:50]}... | 结果数={len(top)}")
+        return top
+
+    async def _learn_in_background(self, docs: list[dict[str, Any]]) -> None:
+        """将检索到的片段送入知识库自学习（后台执行，不阻塞检索响应）。"""
+        try:
+            from app.services.knowledge_service import get_knowledge_service
+
+            service = get_knowledge_service()
+            for doc in docs:
+                meta = doc.get("metadata") or {}
+                source_ref = (
+                    meta.get("source")
+                    or meta.get("filename")
+                    or meta.get("title")
+                    or ""
+                )
+                source_ref = str(source_ref) if source_ref else None
+                await asyncio.to_thread(
+                    service.learn,
+                    doc.get("content", ""),
+                    title=source_ref or "",
+                    source="learned",
+                    source_ref=source_ref,
+                )
+            logger.info(f"[rag] 自学习完成: 处理 {len(docs)} 个检索片段")
+        except Exception as e:
+            logger.debug(f"[rag] 自学习后台任务失败: {e}")
 
     async def query(self, question: str) -> str:
         """基于知识库生成完整解答（检索 + Qwen）。

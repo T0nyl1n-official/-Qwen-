@@ -39,6 +39,8 @@ class QuickMessageOut(BaseModel):
     session_id: str
     role: str  # user / assistant
     content: str
+    # 模型思考过程（与正文分离，可空）
+    thinking: str | None = None
     references: list[dict[str, Any]] | None = None
     tokens: int | None = None
     created_at: datetime
@@ -49,6 +51,8 @@ class QuickChatIn(BaseModel):
 
     session_id: str = Field(..., description="对话会话 ID")
     question: str = Field(..., min_length=1, max_length=4000)
+    # 可选：以哪些已完成专家任务的研究成果/记忆为基础进行探究与追问
+    task_ids: list[str] = Field(default_factory=list, max_length=10)
 
 
 class QuickChatOut(BaseModel):
@@ -56,6 +60,8 @@ class QuickChatOut(BaseModel):
 
     session_id: str
     answer: str
+    # 模型思考过程（与正文分离，可空）
+    thinking: str | None = None
     # 本次回答引用的文献片段
     references: list[dict[str, Any]] = Field(default_factory=list)
     # 是否发生了上下文压缩（早期对话被折叠为摘要）

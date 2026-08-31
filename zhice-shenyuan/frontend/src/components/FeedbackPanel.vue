@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useTaskStore } from '@/stores/task'
 import { submitFeedback, listFeedbacks } from '@/api'
+import { toLocalDate } from '@/utils/datetime'
 import { FEEDBACK_OPTIONS } from '@/types/api'
 import type { FeedbackOut } from '@/types/api'
 
@@ -87,7 +88,7 @@ async function submit() {
       <div class="fb-title">反馈历史</div>
       <div v-for="h in history" :key="h.id" class="fb-item">
         <el-tag size="small" type="warning">{{ h.feedback_type }}</el-tag>
-        <span class="fb-time">{{ new Date(h.created_at).toLocaleString() }}</span>
+        <span class="fb-time">{{ toLocalDate(h.created_at).toLocaleString() }}</span>
         <div class="fb-comment" v-if="h.user_comment">{{ h.user_comment }}</div>
       </div>
     </div>

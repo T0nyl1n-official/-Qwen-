@@ -305,7 +305,7 @@ onUnmounted(() => {
             </div>
           </div>
           <div class="status-right">
-            <el-button text @click="goWorkspace">返回工作台</el-button>
+            <el-button text @click="goWorkspace">返回专业模式</el-button>
           </div>
         </div>
 

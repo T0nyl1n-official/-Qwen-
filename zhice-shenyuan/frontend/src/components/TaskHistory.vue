@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useTaskStore } from '@/stores/task'
+import { toLocalDate } from '@/utils/datetime'
 import type { TaskStatus } from '@/types/api'
 
 const taskStore = useTaskStore()
@@ -48,12 +49,23 @@ function loadHistory(taskId: string) {
         :class="{ active: t.id === taskStore.currentTask?.id }"
         @click="loadHistory(t.id)"
       >
-        <div class="item-title">{{ t.title }}</div>
+        <div class="item-title-row">
+          <span class="item-title">{{ t.title }}</span>
+          <el-tag
+            v-if="t.task_code"
+            size="small"
+            type="primary"
+            effect="plain"
+            class="item-code"
+          >
+            {{ t.task_code }}
+          </el-tag>
+        </div>
         <div class="item-meta">
           <el-tag :type="statusType(t.status) as any" size="small" effect="plain">
             {{ statusLabel(t.status) }}
           </el-tag>
-          <span class="item-time">{{ new Date(t.created_at).toLocaleString() }}</span>
+          <span class="item-time">{{ toLocalDate(t.created_at).toLocaleString() }}</span>
         </div>
       </div>
       <el-empty
@@ -99,6 +111,16 @@ function loadHistory(taskId: string) {
   background: #ebf2ff;
   border-color: var(--zs-primary);
 }
+.item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  min-width: 0;
+}
+.item-code {
+  flex-shrink: 0;
+}
 .item-title {
   font-size: 13px;
   font-weight: 500;
@@ -106,7 +128,7 @@ function loadHistory(taskId: string) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin-bottom: 4px;
+  flex: 1;
 }
 .item-meta {
   display: flex;

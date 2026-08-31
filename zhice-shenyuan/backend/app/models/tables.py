@@ -89,13 +89,17 @@ class FeedbackType(str, PyEnum):
 
 # ===== 表 =====
 class User(Base):
-    """用户（简化为单用户演示模式）。"""
+    """用户（支持管理员 / 非管理员角色，JWT 认证）。"""
 
     __tablename__ = "users"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
     username: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     display_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    # 角色：admin=管理员（可修改知识库）| user=非管理员（不可查看/修改知识库）
+    role: Mapped[str] = mapped_column(String(16), default="user", index=True)
+    # 密码哈希（PBKDF2-SHA256，格式 pbkdf2_sha256$salt$digest）
+    password_hash: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -154,6 +158,8 @@ class Task(Base):
     __tablename__ = "tasks"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    # 专属任务编码（形如 T-20260830-0001），便于用户区分任务
+    task_code: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     project_id: Mapped[str] = mapped_column(
         String(32), ForeignKey("projects.id"), index=True
     )
@@ -419,6 +425,8 @@ class QuickMessage(Base):
     )
     role: Mapped[str] = mapped_column(String(16))  # user / assistant
     content: Mapped[str] = mapped_column(Text)
+    # 模型思考过程（与正文分离，前端以"深度思考"折叠块展示）
+    thinking: Mapped[str | None] = mapped_column(Text, nullable=True)
     # 本次回答引用的文献片段（content/score/metadata/rank）
     references: Mapped[list[dict[str, Any]] | None] = mapped_column(
         JSON, nullable=True
@@ -454,3 +462,37 @@ class TaskFollowup(Base):
     )
 
     task: Mapped["Task"] = relationship(back_populates="followups")
+
+
+class KnowledgeItem(Base):
+    """知识库条目。
+
+    承载两路内容：
+    - RAG 自学习（source='learned'）：RAG 检索到的内容自动分类入库，带相似去重
+    - 管理员维护（source='manual'）：管理员在知识库管理页手工增删改
+
+    向量（embedding）不存 SQLite，而存于内存 VectorStore（FAISS），
+    仅用 content_hash 做精确指纹去重。
+    """
+
+    __tablename__ = "knowledge_items"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    # 自动分类结果（如 储层预测 / 油气藏识别 / 未分类 等）
+    category: Mapped[str] = mapped_column(String(64), default="未分类", index=True)
+    title: Mapped[str] = mapped_column(String(512), default="")
+    content: Mapped[str] = mapped_column(Text)
+    # 来源：learned=RAG 自学习 | manual=管理员手工维护
+    source: Mapped[str] = mapped_column(String(16), default="manual", index=True)
+    # 来源引用（如文献文件名/来源标题）
+    source_ref: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    # 内容 SHA-256 指纹（精确去重）
+    content_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+    )

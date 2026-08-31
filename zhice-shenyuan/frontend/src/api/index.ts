@@ -18,6 +18,17 @@ import type {
   QuickMessageOut,
   QuickChatOut,
   FollowupOut,
+  UserOut,
+  LoginIn,
+  RegisterIn,
+  LoginOut,
+  KnowledgeItemOut,
+  KnowledgeCreateIn,
+  KnowledgeUpdateIn,
+  KnowledgeLearnIn,
+  KnowledgeLearnOut,
+  KnowledgeSearchHit,
+  KnowledgeStats,
 } from '@/types/api'
 
 // ===== 系统 =====
@@ -160,7 +171,7 @@ export interface DebateOut {
 export const getDebate = (taskId: string) =>
   http.get<any, DebateOut>(`/tasks/${taskId}/debate`)
 
-// ===== 快速模式（类豆包问答） =====
+// ===== 快速模式 =====
 export const createQuickSession = (title?: string) =>
   http.post<any, QuickSessionOut>('/quick/sessions', title ? { title } : null)
 export const listQuickSessions = () =>
@@ -169,11 +180,56 @@ export const deleteQuickSession = (sessionId: string) =>
   http.delete<any, any>(`/quick/sessions/${sessionId}`)
 export const listQuickMessages = (sessionId: string) =>
   http.get<any, QuickMessageOut[]>(`/quick/sessions/${sessionId}/messages`)
-export const quickChat = (sessionId: string, question: string) =>
-  http.post<any, QuickChatOut>('/quick/chat', { session_id: sessionId, question })
+export const quickChat = (
+  sessionId: string,
+  question: string,
+  taskIds?: string[],
+) =>
+  http.post<any, QuickChatOut>('/quick/chat', {
+    session_id: sessionId,
+    question,
+    task_ids: taskIds || [],
+  })
 
-// ===== 专家模式任务追问 =====
+// ===== 专家模式-任务追问 =====
 export const submitFollowup = (taskId: string, question: string) =>
   http.post<any, FollowupOut>(`/tasks/${taskId}/followup`, { question })
 export const listFollowups = (taskId: string) =>
   http.get<any, FollowupOut[]>(`/tasks/${taskId}/followups`)
+
+// ===== 用户认证（JWT） =====
+export const login = (data: LoginIn) =>
+  http.post<any, LoginOut>('/auth/login', data)
+export const register = (data: RegisterIn) =>
+  http.post<any, LoginOut>('/auth/register', data)
+export const getMe = () => http.get<any, UserOut>('/auth/me')
+
+// ===== 知识库管理（仅管理员） =====
+export const listKnowledge = (params: {
+  category?: string
+  keyword?: string
+  page?: number
+  size?: number
+}) => http.get<any, KnowledgeItemOut[]>('/knowledge', { params })
+export const getKnowledgeItem = (itemId: string) =>
+  http.get<any, KnowledgeItemOut>(`/knowledge/${itemId}`)
+export const createKnowledge = (data: KnowledgeCreateIn) =>
+  http.post<any, KnowledgeItemOut>('/knowledge', data)
+export const updateKnowledge = (
+  itemId: string,
+  data: KnowledgeUpdateIn,
+) => http.put<any, KnowledgeItemOut>(`/knowledge/${itemId}`, data)
+export const deleteKnowledge = (itemId: string) =>
+  http.delete<any, { detail: string; item_id: string }>(
+    `/knowledge/${itemId}`,
+  )
+export const searchKnowledge = (query: string, k = 5) =>
+  http.post<any, KnowledgeSearchHit[]>('/knowledge/search', { query, k })
+export const learnKnowledge = (data: KnowledgeLearnIn) =>
+  http.post<any, KnowledgeLearnOut>('/knowledge/learn', data)
+export const getKnowledgeCategories = () =>
+  http.get<any, string[]>('/knowledge/categories/options')
+export const getKnowledgeCategoryStats = () =>
+  http.get<any, KnowledgeStats[]>('/knowledge/categories')
+export const getKnowledgeCount = () =>
+  http.get<any, { total: number }>('/knowledge/count')

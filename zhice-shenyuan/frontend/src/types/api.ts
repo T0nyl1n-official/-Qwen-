@@ -31,6 +31,7 @@ export interface TaskCreateIn {
 
 export interface TaskOut {
   id: string
+  task_code: string | null
   project_id: string
   title: string
   research_question: string
@@ -215,6 +216,7 @@ export interface QuickMessageOut {
   session_id: string
   role: 'user' | 'assistant'
   content: string
+  thinking: string | null
   references: Array<{
     content: string
     score: number
@@ -228,6 +230,7 @@ export interface QuickMessageOut {
 export interface QuickChatOut {
   session_id: string
   answer: string
+  thinking: string | null
   references: Array<{
     content: string
     score: number
@@ -253,4 +256,91 @@ export interface FollowupOut {
     rank: number
   }> | null
   created_at: string
+}
+
+// ===== 用户认证 =====
+export interface UserOut {
+  id: string
+  username: string
+  display_name: string | null
+  // admin=管理员（可修改知识库）| user=非管理员
+  role: string
+  created_at: string
+}
+
+export interface LoginIn {
+  username: string
+  password: string
+}
+
+export interface RegisterIn {
+  username: string
+  password: string
+  confirm_password: string
+}
+
+export interface LoginOut {
+  access_token: string
+  token_type: string
+  user: UserOut
+}
+
+// ===== 知识库管理（管理员 CRUD + RAG 自学习） =====
+export interface KnowledgeItemOut {
+  id: string
+  category: string
+  title: string
+  content: string
+  // learned=自学习入库 | manual=管理员手工维护
+  source: string
+  source_ref: string | null
+  content_hash: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface KnowledgeCreateIn {
+  category?: string | null
+  title?: string
+  content: string
+  source_ref?: string | null
+}
+
+export interface KnowledgeUpdateIn {
+  category?: string | null
+  title?: string | null
+  content?: string | null
+  source_ref?: string | null
+}
+
+export interface KnowledgeLearnIn {
+  content: string
+  category?: string | null
+  title?: string
+  source_ref?: string | null
+}
+
+export interface KnowledgeLearnOut {
+  added: boolean
+  // added / exact_duplicate / similar_duplicate / empty
+  reason: string
+  category: string
+  item_id: string | null
+  score: number | null
+  total: number
+  detail: string
+}
+
+export interface KnowledgeSearchHit {
+  id: string
+  category: string
+  title: string
+  content: string
+  source: string
+  score: number
+}
+
+export interface KnowledgeStats {
+  category: string
+  count: number
 }

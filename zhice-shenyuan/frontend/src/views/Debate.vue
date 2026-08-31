@@ -13,6 +13,7 @@ import {
 } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
+import MarkdownView from '@/components/MarkdownView.vue'
 import { useTaskStore } from '@/stores/task'
 import { STATUS_LABELS } from '@/types/api'
 import type { HypothesisOut } from '@/types/api'
@@ -258,7 +259,7 @@ onUnmounted(() => {
       <div class="debate-header">
         <div class="header-left">
           <el-button :icon="Back" text @click="router.push('/workspace')">
-            返回工作台
+            返回专业模式
           </el-button>
           <el-divider direction="vertical" />
           <div class="header-info">
@@ -332,9 +333,9 @@ onUnmounted(() => {
 
       <!-- 无假设提示 -->
       <div v-if="!loading && !hypothesis" class="empty-state">
-        <el-empty description="尚未生成假设，请先在工作台启动任务以生成假设">
+        <el-empty description="尚未生成假设，请先在专业模式启动任务以生成假设">
           <el-button type="primary" @click="router.push('/workspace')">
-            前往工作台
+            前往专业模式
           </el-button>
         </el-empty>
       </div>
@@ -372,7 +373,7 @@ onUnmounted(() => {
                 第 {{ msg.round }} 轮 · {{ formatTime(msg.timestamp) }}
               </div>
               <div class="msg-bubble" :style="{ borderColor: role.border, background: role.bg }">
-                {{ msg.content }}
+                <MarkdownView :source="msg.content" />
               </div>
             </div>
             <div v-if="messagesByRole(role.key).length === 0" class="msg-empty">
@@ -406,7 +407,9 @@ onUnmounted(() => {
               {{ roleMap[msg.role].name }}
             </span>
             <span class="t-round">第 {{ msg.round }} 轮</span>
-            <span class="t-content">{{ msg.content }}</span>
+            <div class="t-content">
+              <MarkdownView :source="msg.content" />
+            </div>
           </div>
         </div>
       </div>
@@ -585,7 +588,6 @@ onUnmounted(() => {
   font-size: 13px;
   line-height: 1.6;
   color: var(--zs-text);
-  white-space: pre-wrap;
   word-break: break-word;
 }
 .msg-empty {
@@ -618,7 +620,7 @@ onUnmounted(() => {
 }
 .timeline-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   font-size: 12px;
   padding: 6px 8px;
@@ -648,6 +650,9 @@ onUnmounted(() => {
   line-height: 1.5;
   flex: 1;
   min-width: 0;
+}
+.t-content :deep(.md-view) {
+  font-size: 12px;
 }
 
 /* 响应式 */

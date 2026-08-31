@@ -79,6 +79,6 @@ async def list_messages(session_id: str, db: Session = Depends(get_db)):
 
 @router.post("/chat", response_model=QuickChatOut)
 async def chat(payload: QuickChatIn):
-    """发送一条问答（RAG 检索增强 + 对话记忆 + 上下文压缩）。"""
+    """发送一条问答（RAG 检索增强 + 对话记忆 + 上下文压缩 + 任务成果记忆）。"""
     service = get_quick_qa_service()
-    return await service.chat(payload.session_id, payload.question)
+    return await service.chat(payload.session_id, payload.question, payload.task_ids)
